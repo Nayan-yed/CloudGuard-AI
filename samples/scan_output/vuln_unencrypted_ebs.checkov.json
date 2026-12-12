@@ -1,0 +1,63 @@
+{
+    "check_type": "cloudformation",
+    "results": {
+        "failed_checks": [
+            {
+                "check_id": "CKV_AWS_3",
+                "bc_check_id": "BC_AWS_GENERAL_3",
+                "check_name": "Ensure all data stored in the EBS is securely encrypted",
+                "check_result": {
+                    "result": "FAILED",
+                    "evaluated_keys": [
+                        "Properties/Encrypted"
+                    ]
+                },
+                "code_block": null,
+                "file_path": "/samples\\vuln_unencrypted_ebs.yaml",
+                "file_abs_path": "samples\\vuln_unencrypted_ebs.yaml",
+                "repo_file_path": "/vuln_unencrypted_ebs.yaml",
+                "file_line_range": [
+                    10,
+                    16
+                ],
+                "resource": "AWS::EC2::Volume.AppDataVolume",
+                "evaluations": {},
+                "check_class": "checkov.cloudformation.checks.resource.aws.EBSEncryption",
+                "fixed_definition": null,
+                "entity_tags": null,
+                "caller_file_path": null,
+                "caller_file_line_range": null,
+                "resource_address": null,
+                "severity": null,
+                "bc_category": null,
+                "benchmarks": null,
+                "description": null,
+                "short_description": null,
+                "vulnerability_details": null,
+                "connected_node": null,
+                "guideline": "https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-3-encrypt-ebs-volume",
+                "details": [],
+                "check_len": null,
+                "definition_context_file_path": null,
+                "breadcrumbs": {
+                    "AvailabilityZone": [
+                        {
+                            "type": "parameters",
+                            "name": "AvailabilityZone",
+                            "path": "samples\\vuln_unencrypted_ebs.yaml",
+                            "attribute_key": "Default"
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "summary": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "parsing_errors": 0,
+        "resource_count": 1,
+        "checkov_version": "3.4.14"
+    }
+}

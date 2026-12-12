@@ -1,0 +1,59 @@
+[
+    {
+        "Filename": "samples\\vuln_public_s3.yaml",
+        "Id": "06852de4-70cc-1fa8-f62b-aa69cd9cfa37",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Resources",
+                "AppAssetsBucket",
+                "Properties"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 7
+            }
+        },
+        "Message": "A bucket with 'AccessControl' set should also have at least one 'OwnershipControl' configured",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When using AccessControl other than private you must also configure OwnershipControls. The default is bucket owner enforced which disables ACLs.",
+            "Id": "E3045",
+            "ShortDescription": "Validate AccessControl are set with OwnershipControls",
+            "Source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
+        }
+    },
+    {
+        "Filename": "samples\\vuln_public_s3.yaml",
+        "Id": "701c842b-ae33-763e-e403-928776eb9a05",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 20,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Resources",
+                "AppAssetsBucket",
+                "Properties",
+                "AccessControl"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 8
+            }
+        },
+        "Message": "'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Nearly all access control configurations can be more successfully achieved with bucket policies. Consider using bucket policies instead of access control.",
+            "Id": "W3045",
+            "ShortDescription": "Controlling access to an S3 bucket should be done with bucket policies",
+            "Source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
+        }
+    }
+]

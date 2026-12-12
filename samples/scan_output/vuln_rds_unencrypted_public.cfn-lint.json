@@ -1,0 +1,59 @@
+[
+    {
+        "Filename": "samples\\vuln_rds_unencrypted_public.yaml",
+        "Id": "8ae13814-52a7-c720-5e78-2bcd74604897",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 15
+            },
+            "Path": [
+                "Resources",
+                "AppDatabase",
+                "Properties"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 15
+            }
+        },
+        "Message": "Engine version '16.3' for engine 'postgres' is deprecated and cannot be used to create new RDS DB instances",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate the DB Instance engine version is not deprecated and can be used to create new instances",
+            "Id": "W3691",
+            "ShortDescription": "Validate DB Instance Engine Version is not deprecated",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html#cfn-rds-dbinstance-engineversion"
+        }
+    },
+    {
+        "Filename": "samples\\vuln_rds_unencrypted_public.yaml",
+        "Id": "09999879-ab4f-5a9f-7105-cc939768ca1b",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 25,
+                "LineNumber": 22
+            },
+            "Path": [
+                "Resources",
+                "AppDatabase",
+                "Properties",
+                "MasterUserPassword"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 22
+            }
+        },
+        "Message": "Use dynamic references over parameters for secrets",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Instead of REFing a parameter for a secret use a dynamic reference. Solutions like SSM parameter store and secrets manager provide better security of sercrets",
+            "Id": "W1011",
+            "ShortDescription": "Instead of REFing a parameter for a secret use a dynamic reference",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/security-best-practices.html#creds"
+        }
+    }
+]
