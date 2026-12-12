@@ -1,0 +1,24 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Relational database instance for application backend
+
+Parameters:
+  DBMasterUsername:
+    Type: String
+    Default: appadmin
+  DBMasterPassword:
+    Type: String
+    NoEcho: true
+
+Resources:
+  AppDatabase:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: app-backend-db
+      DBInstanceClass: db.t3.micro
+      Engine: postgres
+      EngineVersion: '16.3'
+      AllocatedStorage: '20'
+      MasterUsername: !Ref DBMasterUsername
+      MasterUserPassword: !Ref DBMasterPassword
+      PubliclyAccessible: true
+      StorageEncrypted: false

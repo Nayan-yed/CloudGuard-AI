@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "notes": "Hand-authored draft before running any scanners. target_issues lists the intended security issues per template; other_scanner_findings records additional valid scanner checks separately so they are not counted as false alarms.",
+  "samples": [
+    {
+      "file": "samples/clean_s3_private.yaml",
+      "kind": "clean",
+      "target_issues": [],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/clean_sg_iam.yaml",
+      "kind": "clean",
+      "target_issues": [],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_public_s3.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "category": "s3_public_access",
+          "severity": "HIGH",
+          "summary": "S3 bucket allows public read access and disables S3 Block Public Access settings."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_unencrypted_ebs.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AppDataVolume",
+          "resource_type": "AWS::EC2::Volume",
+          "category": "ebs_encryption",
+          "severity": "HIGH",
+          "summary": "EBS volume has encryption disabled (Encrypted: false)."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_rds_unencrypted_public.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "category": "rds_public_access",
+          "severity": "CRITICAL",
+          "summary": "RDS DB instance is publicly accessible (PubliclyAccessible: true)."
+        },
+        {
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "category": "rds_encryption",
+          "severity": "HIGH",
+          "summary": "RDS DB instance does not have storage encryption enabled (StorageEncrypted: false)."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_wildcard_iam.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AppWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "category": "iam_wildcard",
+          "severity": "CRITICAL",
+          "summary": "IAM inline policy grants wildcard actions (*) on all resources (*)."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_open_ssh.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AppHostSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "category": "network_open_ssh",
+          "severity": "CRITICAL",
+          "summary": "Security group allows unrestricted SSH ingress (port 22) from 0.0.0.0/0."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_hardcoded_password.yaml",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "category": "hardcoded_secret",
+          "severity": "CRITICAL",
+          "summary": "RDS DB instance contains a hard-coded plaintext MasterUserPassword instead of a Secrets Manager reference or NoEcho parameter."
+        }
+      ],
+      "other_scanner_findings": []
+    }
+  ]
+}
