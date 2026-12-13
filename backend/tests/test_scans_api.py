@@ -5,14 +5,24 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.scanners import RawScanOutputs
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "samples"
+CLEAN_CHECKOV_JSON = (
+    '{"check_type":"cloudformation","results":{"failed_checks":[]},'
+    '"summary":{"passed":1,"failed":0,"skipped":0,"parsing_errors":0}}'
+)
+
+
+def _mock_clean_scanners(_path: Path) -> RawScanOutputs:
+    return RawScanOutputs(checkov_json=CLEAN_CHECKOV_JSON, cfn_lint_json="[]")
 
 
 @pytest.fixture()
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     db_file = tmp_path / "test_cloudguard.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.setattr("app.services.scan_service.run_all_scanners", _mock_clean_scanners)
     with TestClient(app) as test_client:
         yield test_client
 
@@ -23,6 +33,7 @@ def test_upload_valid_yaml_with_intrinsic_tags_and_persist_after_reload(
 ) -> None:
     db_file = tmp_path / "persist.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.setattr("app.services.scan_service.run_all_scanners", _mock_clean_scanners)
 
     yaml_bytes = (SAMPLES_DIR / "clean_s3_private.yaml").read_bytes()
     with TestClient(app) as client_one:
@@ -33,7 +44,7 @@ def test_upload_valid_yaml_with_intrinsic_tags_and_persist_after_reload(
     assert resp.status_code == 201
     created = resp.json()
     assert created["iac_type"] == "cloudformation"
-    assert created["status"] == "parsed"
+    assert created["status"] == "completed"
     assert created["resource_count"] == 2
     by_id = {r["logical_id"]: r for r in created["resources"]}
     assert set(by_id.keys()) == {"AccessLogsBucket", "AppDataBucket"}
