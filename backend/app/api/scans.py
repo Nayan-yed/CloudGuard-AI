@@ -1,25 +1,22 @@
-"""Upload and scan API endpoints (Phase 1: upload, validate, parse, persist)."""
+"""Upload and scan API endpoints (Phase 1 upload/parse + Phase 2 scanning)."""
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
 from fastapi.responses import PlainTextResponse
 
-from app.db import get_findings, get_scan, save_scan
-from app.parsers import CloudFormationParser, TemplateParseError
+from app.db import get_findings, get_scan
+from app.parsers import TemplateParseError
 from app.schemas import FindingsResponse, ScanSummary
+from app.services import execute_scan
 
 router = APIRouter(prefix="/api", tags=["scans"])
 
 MAX_UPLOAD_BYTES = 1_048_576  # 1 MB
 ALLOWED_EXTENSIONS = {".yaml", ".yml", ".json"}
 SAMPLES_DIR = Path(__file__).resolve().parents[3] / "samples"
-
-_parser = CloudFormationParser()
 
 
 @router.post("/scans", response_model=ScanSummary, status_code=status.HTTP_201_CREATED)
@@ -55,24 +52,12 @@ async def create_scan(file: UploadFile = File(...)) -> ScanSummary:
         ) from exc
 
     try:
-        parsed = _parser.parse(content, filename=safe_name)
+        return execute_scan(content=content, filename=safe_name)
     except TemplateParseError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=exc.message,
         ) from exc
-
-    summary = ScanSummary(
-        id=str(uuid4()),
-        filename=safe_name,
-        iac_type=parsed.iac_type,
-        status="parsed",
-        created_at=datetime.now(timezone.utc),
-        resource_count=len(parsed.resources),
-        resources=parsed.resources,
-    )
-    save_scan(summary, raw_template=content)
-    return summary
 
 
 @router.get("/scans/{scan_id}", response_model=ScanSummary)
