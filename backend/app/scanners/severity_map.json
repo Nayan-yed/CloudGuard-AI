@@ -1,0 +1,127 @@
+{
+  "CKV_AWS_20": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_53": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_54": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_55": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_56": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_57": {
+    "severity": "HIGH",
+    "category": "s3_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_3": {
+    "severity": "HIGH",
+    "category": "ebs_encryption",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_189": {
+    "severity": "HIGH",
+    "category": "ebs_encryption",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_17": {
+    "severity": "CRITICAL",
+    "category": "rds_public_access",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_16": {
+    "severity": "HIGH",
+    "category": "rds_encryption",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_62": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_63": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_107": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_108": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_109": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_110": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_111": {
+    "severity": "CRITICAL",
+    "category": "iam_wildcard",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_24": {
+    "severity": "CRITICAL",
+    "category": "network_open_ssh",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_18": {
+    "severity": "LOW",
+    "category": "s3_logging",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_21": {
+    "severity": "LOW",
+    "category": "s3_versioning",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_118": {
+    "severity": "LOW",
+    "category": "rds_monitoring",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_157": {
+    "severity": "LOW",
+    "category": "rds_high_availability",
+    "finding_kind": "security"
+  },
+  "CKV_AWS_161": {
+    "severity": "LOW",
+    "category": "rds_iam_auth",
+    "finding_kind": "security"
+  },
+  "W2501": {
+    "severity": "CRITICAL",
+    "category": "hardcoded_secret",
+    "finding_kind": "security"
+  },
+  "W1011": {
+    "severity": "MEDIUM",
+    "category": "secret_management",
+    "finding_kind": "security"
+  }
+}
