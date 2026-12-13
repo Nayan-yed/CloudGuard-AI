@@ -28,3 +28,12 @@
 - Never force push, rewrite history, delete branches, or run `git reset --hard`.
 - If a push or pull fails or conflicts, stop and explain.
 - Phase 0 goes to `main`. From Phase 1, work on the `backend` or `frontend` branch as instructed, and do not merge into `main` without user approval.
+
+## Frontend UI / Design System Rules
+- Use one consistent dark security-dashboard theme defined via CSS custom properties in `frontend/src/index.css` (`--bg-canvas`, `--bg-surface`, `--bg-elevated`, `--border-subtle`, `--text-primary`, `--text-secondary`, and a single accent `--accent`).
+- Plain CSS only — do not add UI component libraries or CSS frameworks.
+- Never mix light cards on a dark page; all cards, inputs, tables, and headings must use the shared CSS variables with high contrast.
+- All controls (`button`, `input`, `select`) must inherit `--font-sans` and preserve visible `:focus-visible` outlines for keyboard access.
+- Keep layouts responsive on narrow screens (wrapping controls, horizontally scrollable tables).
+- Put findings first after a scan, keep the upload area compact once results are shown, provide a "Scan another file" action, use plain category titles for merged findings, and hide verbose property paths behind a "Show details" toggle.
+- Label raw sample links "View source", and never add fake data or unbuilt features to the UI.
