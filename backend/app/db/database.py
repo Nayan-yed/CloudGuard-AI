@@ -1,0 +1,144 @@
+"""SQLite persistence for CloudGuard AI scans, findings, and remediations."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
+from app.schemas.contracts import Finding, ParsedResource, ScanSummary, SeverityCounts
+
+DEFAULT_DB_PATH = Path("cloudguard.db")
+
+
+def get_db_path(db_path: str | Path | None = None) -> Path:
+    if db_path is not None:
+        return Path(db_path)
+    return Path(os.environ.get("DATABASE_PATH", str(DEFAULT_DB_PATH)))
+
+
+def _connect(db_path: Path) -> sqlite3.Connection:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def init_db(db_path: str | Path | None = None) -> Path:
+    path = get_db_path(db_path)
+    with _connect(path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS scans (
+                id TEXT PRIMARY KEY,
+                filename TEXT NOT NULL,
+                iac_type TEXT NOT NULL DEFAULT 'cloudformation',
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                raw_template TEXT NOT NULL,
+                resources_json TEXT NOT NULL,
+                finding_count INTEGER NOT NULL DEFAULT 0,
+                severity_counts_json TEXT NOT NULL,
+                error TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS findings (
+                id TEXT PRIMARY KEY,
+                scan_id TEXT NOT NULL,
+                data_json TEXT NOT NULL,
+                FOREIGN KEY (scan_id) REFERENCES scans(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS remediations (
+                id TEXT PRIMARY KEY,
+                scan_id TEXT NOT NULL,
+                finding_ids_json TEXT NOT NULL,
+                proposed_template TEXT NOT NULL,
+                diff TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                validation_json TEXT,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (scan_id) REFERENCES scans(id) ON DELETE CASCADE
+            );
+            """
+        )
+    return path
+
+
+def save_scan(
+    scan: ScanSummary,
+    raw_template: str,
+    db_path: str | Path | None = None,
+) -> ScanSummary:
+    path = init_db(db_path)
+    resources_payload = json.dumps([r.model_dump() for r in scan.resources])
+    severity_payload = scan.severity_counts.model_dump_json()
+
+    with _connect(path) as conn:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO scans (
+                id, filename, iac_type, status, created_at, raw_template,
+                resources_json, finding_count, severity_counts_json, error
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                scan.id,
+                scan.filename,
+                scan.iac_type,
+                scan.status,
+                scan.created_at.isoformat(),
+                raw_template,
+                resources_payload,
+                scan.finding_count,
+                severity_payload,
+                scan.error,
+            ),
+        )
+    return scan
+
+
+def get_scan(scan_id: str, db_path: str | Path | None = None) -> ScanSummary | None:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        row = conn.execute(
+            """
+            SELECT id, filename, iac_type, status, created_at, resources_json,
+                   finding_count, severity_counts_json, error
+            FROM scans
+            WHERE id = ?
+            """,
+            (scan_id,),
+        ).fetchone()
+
+    if row is None:
+        return None
+
+    resources = [ParsedResource.model_validate(item) for item in json.loads(row["resources_json"])]
+    severity_counts = SeverityCounts.model_validate_json(row["severity_counts_json"])
+
+    return ScanSummary(
+        id=row["id"],
+        filename=row["filename"],
+        iac_type=row["iac_type"],
+        status=row["status"],
+        created_at=datetime.fromisoformat(row["created_at"]),
+        resource_count=len(resources),
+        resources=resources,
+        finding_count=row["finding_count"],
+        severity_counts=severity_counts,
+        error=row["error"],
+    )
+
+
+def get_findings(scan_id: str, db_path: str | Path | None = None) -> list[Finding]:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        rows = conn.execute(
+            "SELECT data_json FROM findings WHERE scan_id = ? ORDER BY rowid ASC",
+            (scan_id,),
+        ).fetchall()
+    return [Finding.model_validate_json(row["data_json"]) for row in rows]
