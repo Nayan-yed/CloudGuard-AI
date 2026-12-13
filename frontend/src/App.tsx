@@ -1,45 +1,139 @@
-import { useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
-import { API_BASE_URL, ApiError, fetchSampleFile, uploadTemplate } from './api/client'
-import type { ScanSummary } from './types/api'
+import {
+  API_BASE_URL,
+  ApiError,
+  fetchSampleFile,
+  getFindings,
+  uploadTemplate,
+} from './api/client'
+import type {
+  Finding,
+  FindingKind,
+  FindingSource,
+  ScanSummary,
+  Severity,
+} from './types/api'
 import './App.css'
 
 const MAX_FILE_BYTES = 1_048_576
-const SAMPLE_TEMPLATES = [
-  { name: 'clean_s3_private.yaml', label: 'Private S3 Bucket (YAML)' },
-  { name: 'clean_sg_iam.yaml', label: 'Security Group & IAM Role (YAML)' },
+
+const SEVERITIES: Severity[] = [
+  'CRITICAL',
+  'HIGH',
+  'MEDIUM',
+  'LOW',
+  'INFO',
+  'UNRATED',
 ]
+
+const SAMPLE_TEMPLATES = [
+  { name: 'vuln_public_s3.yaml', label: 'Public S3 Bucket' },
+  { name: 'vuln_unencrypted_ebs.yaml', label: 'Unencrypted EBS' },
+  { name: 'vuln_rds_unencrypted_public.yaml', label: 'Public & Unencrypted RDS' },
+  { name: 'vuln_wildcard_iam.yaml', label: 'Wildcard IAM' },
+  { name: 'vuln_open_ssh.yaml', label: 'Open SSH' },
+  { name: 'vuln_hardcoded_password.yaml', label: 'Hardcoded Password' },
+  { name: 'clean_s3_private.yaml', label: 'Clean S3' },
+  { name: 'clean_sg_iam.yaml', label: 'Clean SG & IAM' },
+]
+
+const CATEGORY_TITLES: Record<string, string> = {
+  s3_public_access: 'S3 bucket allows public access',
+  ebs_encryption: 'EBS volume is not encrypted at rest',
+  rds_public_access: 'RDS database is publicly accessible',
+  rds_encryption: 'RDS database storage is not encrypted',
+  iam_wildcard: 'IAM policy grants wildcard permissions',
+  network_open_ssh: 'Security group allows SSH (port 22) from anywhere',
+  hardcoded_secret: 'Hard-coded password found in template',
+  secret_management: 'Use dynamic references instead of parameters for secrets',
+  s3_logging: 'S3 bucket access logging is not enabled',
+  s3_versioning: 'S3 bucket versioning is not enabled',
+  rds_monitoring: 'RDS enhanced monitoring is not enabled',
+  rds_high_availability: 'RDS Multi-AZ deployment is not enabled',
+  rds_iam_auth: 'RDS IAM database authentication is not enabled',
+  cfn_correctness: 'CloudFormation template correctness check',
+}
+
+function getDisplayTitle(finding: Finding): string {
+  const plain = CATEGORY_TITLES[finding.category]
+  if (plain) {
+    return plain
+  }
+  return finding.title
+}
 
 function App() {
   const [scan, setScan] = useState<ScanSummary | null>(null)
+  const [findings, setFindings] = useState<Finding[]>([])
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [error, setError] = useState<string | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
+  const [isScanning, setIsScanning] = useState(false)
+  const [activeFileLabel, setActiveFileLabel] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
+  const [showUploadPanel, setShowUploadPanel] = useState(true)
+  const [severityFilter, setSeverityFilter] = useState<Severity | 'ALL'>('ALL')
+  const [kindFilter, setKindFilter] = useState<FindingKind | 'ALL'>('ALL')
+  const [sourceFilter, setSourceFilter] = useState<FindingSource | 'ALL'>('ALL')
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  async function handleFileUpload(file: File) {
+  function resetFilters() {
+    setSeverityFilter('ALL')
+    setKindFilter('ALL')
+    setSourceFilter('ALL')
+  }
+
+  function handleScanAnother() {
+    setScan(null)
+    setFindings([])
+    setExpandedIds({})
     setError(null)
+    resetFilters()
+    setShowUploadPanel(true)
+  }
+
+  function toggleDetails(findingId: string) {
+    setExpandedIds((prev) => ({ ...prev, [findingId]: !prev[findingId] }))
+  }
+
+  async function runUploadAndFetch(file: File) {
+    setError(null)
+    setExpandedIds({})
+    resetFilters()
 
     if (file.size > MAX_FILE_BYTES) {
       setError('Uploaded file exceeds the 1 MB maximum size limit.')
       return
     }
 
-    setIsUploading(true)
+    setIsScanning(true)
+    setActiveFileLabel(file.name)
     try {
       const result = await uploadTemplate(file)
       setScan(result)
+      setShowUploadPanel(false)
+      if (result.status === 'completed') {
+        const findingsResp = await getFindings(result.id)
+        setFindings(findingsResp.findings)
+      } else {
+        setFindings([])
+      }
     } catch (err) {
       setScan(null)
+      setFindings([])
+      setShowUploadPanel(true)
       if (err instanceof ApiError) {
         setError(err.message)
       } else if (err instanceof Error) {
-        setError(`Could not reach backend API (${err.message}). Make sure uvicorn is running on ${API_BASE_URL}.`)
+        setError(
+          `Could not reach backend API (${err.message}). Make sure uvicorn is running on ${API_BASE_URL}.`,
+        )
       } else {
-        setError('An unexpected error occurred while uploading the template.')
+        setError('An unexpected error occurred while scanning the template.')
       }
     } finally {
-      setIsUploading(false)
+      setIsScanning(false)
+      setActiveFileLabel(null)
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
@@ -49,7 +143,7 @@ function App() {
   function onFileInputChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (file) {
-      void handleFileUpload(file)
+      void runUploadAndFetch(file)
     }
   }
 
@@ -58,125 +152,506 @@ function App() {
     setIsDragging(false)
     const file = event.dataTransfer.files?.[0]
     if (file) {
-      void handleFileUpload(file)
+      void runUploadAndFetch(file)
     }
   }
 
   async function handleUseSample(sampleName: string) {
     setError(null)
-    setIsUploading(true)
+    setExpandedIds({})
+    resetFilters()
+    setIsScanning(true)
+    setActiveFileLabel(sampleName)
     try {
       const sampleFile = await fetchSampleFile(sampleName)
       const result = await uploadTemplate(sampleFile)
       setScan(result)
+      setShowUploadPanel(false)
+      if (result.status === 'completed') {
+        const findingsResp = await getFindings(result.id)
+        setFindings(findingsResp.findings)
+      } else {
+        setFindings([])
+      }
     } catch (err) {
       setScan(null)
+      setFindings([])
+      setShowUploadPanel(true)
       if (err instanceof ApiError) {
         setError(err.message)
       } else if (err instanceof Error) {
-        setError(`Could not load sample template (${err.message}).`)
+        setError(`Could not scan sample template (${err.message}).`)
       } else {
-        setError('Could not load sample template.')
+        setError('Could not scan sample template.')
       }
     } finally {
-      setIsUploading(false)
+      setIsScanning(false)
+      setActiveFileLabel(null)
     }
   }
 
+  const filteredFindings = useMemo(() => {
+    return findings.filter((f) => {
+      if (severityFilter !== 'ALL' && f.severity !== severityFilter) return false
+      if (kindFilter !== 'ALL' && f.finding_kind !== kindFilter) return false
+      if (sourceFilter !== 'ALL' && !f.sources.includes(sourceFilter)) return false
+      return true
+    })
+  }, [findings, severityFilter, kindFilter, sourceFilter])
+
+  const securityCount = useMemo(
+    () => findings.filter((f) => f.finding_kind === 'security').length,
+    [findings],
+  )
+  const correctnessCount = useMemo(
+    () => findings.filter((f) => f.finding_kind === 'correctness').length,
+    [findings],
+  )
+
   return (
-    <div className="cg-page">
+    <div className="cg-shell">
       <header className="cg-header">
-        <div>
-          <h1>CloudGuard AI</h1>
-          <p className="cg-subtitle">
-            Upload an AWS CloudFormation template (<code>.yaml</code>, <code>.yml</code>, or{' '}
-            <code>.json</code>, up to 1 MB) to validate and inspect its resources.
-          </p>
+        <div className="cg-header-inner">
+          <div className="cg-brand">
+            <span className="cg-brand-mark" aria-hidden="true">
+              CG
+            </span>
+            <div>
+              <h1 className="cg-title">CloudGuard AI</h1>
+              <p className="cg-subtitle">
+                AWS CloudFormation static security analysis with Checkov and cfn-lint
+              </p>
+            </div>
+          </div>
+          {scan && (
+            <div className="cg-header-actions">
+              <button
+                type="button"
+                className="cg-btn cg-btn-secondary"
+                onClick={() => setShowUploadPanel((prev) => !prev)}
+                disabled={isScanning}
+              >
+                {showUploadPanel ? 'Hide upload' : 'Switch template'}
+              </button>
+              <button
+                type="button"
+                className="cg-btn cg-btn-primary"
+                onClick={handleScanAnother}
+                disabled={isScanning}
+              >
+                Scan another file
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
       <main className="cg-main">
-        <section className="cg-card" aria-label="Template upload">
-          <h2>Upload CloudFormation Template</h2>
-          <div
-            className={`cg-dropzone ${isDragging ? 'cg-dropzone-active' : ''}`}
-            onDragOver={(e) => {
-              e.preventDefault()
-              setIsDragging(true)
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={onDrop}
-          >
-            <input
-              ref={fileInputRef}
-              id="template-upload"
-              type="file"
-              accept=".yaml,.yml,.json"
-              onChange={onFileInputChange}
-              disabled={isUploading}
-              className="cg-file-input"
-            />
-            <label htmlFor="template-upload" className="cg-upload-button">
-              {isUploading ? 'Parsing template...' : 'Choose template file'}
-            </label>
-            <p className="cg-drop-hint">
-              or drag and drop a CloudFormation YAML/JSON file here (max 1 MB)
-            </p>
-          </div>
+        {/* Hidden shared file input */}
+        <input
+          ref={fileInputRef}
+          id="template-upload"
+          type="file"
+          accept=".yaml,.yml,.json"
+          onChange={onFileInputChange}
+          disabled={isScanning}
+          className="cg-sr-only"
+        />
 
-          <div className="cg-samples">
-            <span className="cg-samples-label">Try a sample template:</span>
-            {SAMPLE_TEMPLATES.map((sample) => (
-              <span key={sample.name} className="cg-sample-group">
-                <button
-                  type="button"
-                  className="cg-link-button"
-                  disabled={isUploading}
-                  onClick={() => void handleUseSample(sample.name)}
-                >
-                  {sample.label}
-                </button>
-                <a
-                  href={`${API_BASE_URL}/api/samples/${encodeURIComponent(sample.name)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="cg-raw-link"
-                >
-                  raw
-                </a>
+        {/* Compact bar shown above findings after a scan completes */}
+        {scan && !showUploadPanel && (
+          <section className="cg-compact-bar" aria-label="Active scan summary bar">
+            <div className="cg-compact-info">
+              <span className="cg-compact-label">Scanned template</span>
+              <strong className="cg-compact-filename">{scan.filename}</strong>
+              <span
+                className={`cg-status-badge ${
+                  scan.status === 'failed' ? 'cg-status-failed' : 'cg-status-ok'
+                }`}
+              >
+                {scan.status}
               </span>
-            ))}
-          </div>
-
-          {error && (
-            <div className="cg-error" role="alert">
-              <strong>Upload error:</strong> {error}
             </div>
-          )}
-        </section>
+            <div className="cg-compact-actions">
+              <label htmlFor="template-upload" className="cg-btn cg-btn-secondary cg-btn-sm">
+                Upload new file
+              </label>
+              <button
+                type="button"
+                className="cg-btn cg-btn-ghost cg-btn-sm"
+                onClick={() => setShowUploadPanel(true)}
+                disabled={isScanning}
+              >
+                Samples
+              </button>
+            </div>
+          </section>
+        )}
 
-        {scan && (
-          <section className="cg-card" aria-label="Parsed resource summary">
-            <div className="cg-summary-header">
+        {/* Loading indicator */}
+        {isScanning && (
+          <section className="cg-loading-card" role="status" aria-live="polite">
+            <span className="cg-spinner" aria-hidden="true" />
+            <div>
+              <strong>Scanning {activeFileLabel ?? 'template'}...</strong>
+              <p className="cg-muted-text">
+                Running CloudFormation parser, Checkov, and cfn-lint. This may take 15–30 seconds.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Upload card: centred hero before scan, or expandable when switching templates */}
+        {showUploadPanel && (
+          <section
+            className={`cg-card ${scan ? '' : 'cg-upload-centered'}`}
+            aria-label="Template upload"
+          >
+            <div className="cg-card-head">
+              <h2>Upload CloudFormation Template</h2>
+              <p className="cg-muted-text">
+                Accepts one <code>.yaml</code>, <code>.yml</code>, or <code>.json</code> file up to
+                1 MB. Templates are never executed or deployed.
+              </p>
+            </div>
+
+            <div
+              className={`cg-dropzone ${isDragging ? 'cg-dropzone-active' : ''}`}
+              tabIndex={0}
+              role="region"
+              aria-label="Drop CloudFormation file here"
+              onDragOver={(e) => {
+                e.preventDefault()
+                setIsDragging(true)
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={onDrop}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  fileInputRef.current?.click()
+                }
+              }}
+            >
+              <label htmlFor="template-upload" className="cg-btn cg-btn-primary">
+                {isScanning ? 'Scanning template...' : 'Choose template file'}
+              </label>
+              <p className="cg-drop-hint">
+                or drag and drop a CloudFormation file here (max 1 MB)
+              </p>
+            </div>
+
+            <div className="cg-samples">
+              <div className="cg-samples-label">Or scan a sample template</div>
+              <div className="cg-sample-grid">
+                {SAMPLE_TEMPLATES.map((sample) => (
+                  <div key={sample.name} className="cg-sample-item">
+                    <button
+                      type="button"
+                      className="cg-sample-btn"
+                      disabled={isScanning}
+                      onClick={() => void handleUseSample(sample.name)}
+                    >
+                      {sample.label}
+                    </button>
+                    <a
+                      href={`${API_BASE_URL}/api/samples/${encodeURIComponent(sample.name)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="cg-source-link"
+                      aria-label={`View source for ${sample.label}`}
+                    >
+                      View source
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {error && (
+              <div className="cg-alert cg-alert-error" role="alert">
+                <strong>Upload error:</strong> {error}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Inline error when upload panel is collapsed */}
+        {!showUploadPanel && error && (
+          <div className="cg-alert cg-alert-error" role="alert">
+            <strong>Scan error:</strong> {error}
+          </div>
+        )}
+
+        {/* Scan Failed Banner */}
+        {scan && scan.status === 'failed' && (
+          <section className="cg-card cg-failed-card" role="alert" aria-label="Scan failure">
+            <div className="cg-card-head">
+              <h2>Scan Failed</h2>
+              <p className="cg-failed-msg">
+                {scan.error || 'One or more security scanners failed to complete.'}
+              </p>
+            </div>
+            <p className="cg-muted-text">
+              File: <code>{scan.filename}</code> &middot; Scan ID: <code>{scan.id}</code>
+            </p>
+          </section>
+        )}
+
+        {/* FINDINGS FIRST (when scan completed) */}
+        {scan && scan.status === 'completed' && (
+          <section className="cg-card" aria-label="Scan findings">
+            <div className="cg-section-header">
               <div>
-                <h2>Resource Summary</h2>
-                <p className="cg-meta">
-                  <strong>File:</strong> {scan.filename} &middot;{' '}
-                  <strong>IaC Type:</strong> {scan.iac_type} &middot;{' '}
-                  <strong>Status:</strong> <span className="cg-badge">{scan.status}</span>
+                <h2>Findings</h2>
+                <p className="cg-muted-text">
+                  {securityCount} security &middot; {correctnessCount} correctness &middot;{' '}
+                  {scan.finding_count} total
                 </p>
               </div>
-              <div className="cg-stat">
-                <span className="cg-stat-value">{scan.resource_count}</span>
-                <span className="cg-stat-label">
-                  {scan.resource_count === 1 ? 'Resource' : 'Resources'}
-                </span>
-              </div>
+              <button
+                type="button"
+                className="cg-btn cg-btn-secondary cg-btn-sm"
+                onClick={handleScanAnother}
+                disabled={isScanning}
+              >
+                Scan another file
+              </button>
             </div>
 
-            <p className="cg-scan-id">
-              Scan ID: <code>{scan.id}</code>
-            </p>
+            <div className="cg-severity-grid" aria-label="Severity counts">
+              {SEVERITIES.map((sev) => {
+                const count = scan.severity_counts[sev]
+                const active = severityFilter === sev
+                return (
+                  <button
+                    key={sev}
+                    type="button"
+                    aria-pressed={active}
+                    className={`cg-sev-tile cg-sev-${sev.toLowerCase()} ${
+                      active ? 'cg-sev-active' : ''
+                    }`}
+                    onClick={() => setSeverityFilter(active ? 'ALL' : sev)}
+                  >
+                    <span className="cg-sev-count">{count}</span>
+                    <span className="cg-sev-label">{sev}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="cg-filters">
+              <label className="cg-filter-group">
+                <span>Severity</span>
+                <select
+                  value={severityFilter}
+                  onChange={(e) => setSeverityFilter(e.target.value as Severity | 'ALL')}
+                >
+                  <option value="ALL">All severities</option>
+                  {SEVERITIES.map((sev) => (
+                    <option key={sev} value={sev}>
+                      {sev}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="cg-filter-group">
+                <span>Type</span>
+                <select
+                  value={kindFilter}
+                  onChange={(e) => setKindFilter(e.target.value as FindingKind | 'ALL')}
+                >
+                  <option value="ALL">All ({findings.length})</option>
+                  <option value="security">Security ({securityCount})</option>
+                  <option value="correctness">Correctness ({correctnessCount})</option>
+                </select>
+              </label>
+
+              <label className="cg-filter-group">
+                <span>Scanner</span>
+                <select
+                  value={sourceFilter}
+                  onChange={(e) => setSourceFilter(e.target.value as FindingSource | 'ALL')}
+                >
+                  <option value="ALL">All scanners</option>
+                  <option value="checkov">Checkov</option>
+                  <option value="cfn-lint">cfn-lint</option>
+                </select>
+              </label>
+
+              {(severityFilter !== 'ALL' || kindFilter !== 'ALL' || sourceFilter !== 'ALL') && (
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-ghost cg-btn-sm"
+                  onClick={resetFilters}
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+
+            {findings.length === 0 ? (
+              <div className="cg-alert cg-alert-ok">
+                No security or correctness findings detected for this template.
+              </div>
+            ) : filteredFindings.length === 0 ? (
+              <div className="cg-empty-state">
+                No findings match the current filters.
+              </div>
+            ) : (
+              <div className="cg-table-wrap">
+                <table className="cg-table">
+                  <thead>
+                    <tr>
+                      <th>Severity</th>
+                      <th>Type</th>
+                      <th>Issue</th>
+                      <th>Resource</th>
+                      <th>Line</th>
+                      <th>Rules</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredFindings.map((finding) => {
+                      const rules =
+                        finding.rule_ids.length > 0 ? finding.rule_ids : [finding.rule_id]
+                      const isExpanded = Boolean(expandedIds[finding.id])
+                      return (
+                        <Fragment key={finding.id}>
+                          <tr className={isExpanded ? 'cg-row-expanded' : ''}>
+                            <td>
+                              <span
+                                className={`cg-pill cg-pill-${finding.severity.toLowerCase()}`}
+                              >
+                                {finding.severity}
+                              </span>
+                            </td>
+                            <td>
+                              <span
+                                className={`cg-kind-pill ${
+                                  finding.finding_kind === 'security'
+                                    ? 'cg-kind-security'
+                                    : 'cg-kind-correctness'
+                                }`}
+                              >
+                                {finding.finding_kind === 'security'
+                                  ? 'Security'
+                                  : 'Correctness'}
+                              </span>
+                            </td>
+                            <td>
+                              <div className="cg-finding-title">{getDisplayTitle(finding)}</div>
+                              <div className="cg-finding-sources">
+                                {finding.sources.map((src) => (
+                                  <span key={src} className="cg-source-tag">
+                                    {src}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td>
+                              <code>{finding.resource_id ?? '—'}</code>
+                              {finding.resource_type && (
+                                <div className="cg-cell-sub">{finding.resource_type}</div>
+                              )}
+                            </td>
+                            <td>{finding.line ?? '—'}</td>
+                            <td>
+                              <span className="cg-rule-count">
+                                {rules.length === 1 ? (
+                                  <code>{rules[0]}</code>
+                                ) : (
+                                  <>
+                                    <code>{rules[0]}</code>
+                                    <span className="cg-more-rules">+{rules.length - 1}</span>
+                                  </>
+                                )}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="cg-details-toggle"
+                                aria-expanded={isExpanded}
+                                onClick={() => toggleDetails(finding.id)}
+                              >
+                                {isExpanded ? 'Hide details' : 'Show details'}
+                              </button>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr className="cg-details-row">
+                              <td colSpan={7}>
+                                <dl className="cg-details-grid">
+                                  <div>
+                                    <dt>Scanner message</dt>
+                                    <dd>{finding.title}</dd>
+                                  </div>
+                                  <div>
+                                    <dt>Category</dt>
+                                    <dd>
+                                      <code>{finding.category}</code>
+                                    </dd>
+                                  </div>
+                                  <div>
+                                    <dt>All rule IDs ({rules.length})</dt>
+                                    <dd className="cg-rule-list">
+                                      {rules.map((r) => (
+                                        <code key={r}>{r}</code>
+                                      ))}
+                                    </dd>
+                                  </div>
+                                  {finding.evidence && (
+                                    <div>
+                                      <dt>Evaluated properties / path</dt>
+                                      <dd className="cg-evidence-text">
+                                        <code>{finding.evidence}</code>
+                                      </dd>
+                                    </div>
+                                  )}
+                                </dl>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* RESOURCE SUMMARY BELOW FINDINGS */}
+        {scan && (
+          <section className="cg-card" aria-label="Parsed resource summary">
+            <div className="cg-card-head">
+              <h2>Resource Summary</h2>
+            </div>
+
+            <div className="cg-summary-cards">
+              <div className="cg-summary-tile">
+                <span className="cg-summary-label">Resources</span>
+                <strong className="cg-summary-value">{scan.resource_count}</strong>
+              </div>
+              <div className="cg-summary-tile">
+                <span className="cg-summary-label">Template</span>
+                <strong className="cg-summary-value cg-truncate" title={scan.filename}>
+                  {scan.filename}
+                </strong>
+              </div>
+              <div className="cg-summary-tile">
+                <span className="cg-summary-label">IaC Type</span>
+                <strong className="cg-summary-value">{scan.iac_type}</strong>
+              </div>
+              <div className="cg-summary-tile">
+                <span className="cg-summary-label">Scan ID</span>
+                <code className="cg-summary-id">{scan.id}</code>
+              </div>
+            </div>
 
             <div className="cg-table-wrap">
               <table className="cg-table">
@@ -200,13 +675,13 @@ function App() {
                       <td>{resource.line ?? '—'}</td>
                       <td>
                         {resource.references.length > 0 ? (
-                          resource.references.map((ref) => (
-                            <code key={ref} className="cg-ref-pill">
-                              {ref}
-                            </code>
-                          ))
+                          <div className="cg-rule-list">
+                            {resource.references.map((ref) => (
+                              <code key={ref}>{ref}</code>
+                            ))}
+                          </div>
                         ) : (
-                          <span className="cg-muted">None</span>
+                          <span className="cg-muted-text">None</span>
                         )}
                       </td>
                     </tr>

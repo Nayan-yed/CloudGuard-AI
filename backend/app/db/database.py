@@ -134,6 +134,21 @@ def get_scan(scan_id: str, db_path: str | Path | None = None) -> ScanSummary | N
     )
 
 
+def save_findings(
+    scan_id: str,
+    findings: list[Finding],
+    db_path: str | Path | None = None,
+) -> list[Finding]:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        conn.execute("DELETE FROM findings WHERE scan_id = ?", (scan_id,))
+        conn.executemany(
+            "INSERT INTO findings (id, scan_id, data_json) VALUES (?, ?, ?)",
+            [(f.id, scan_id, f.model_dump_json()) for f in findings],
+        )
+    return findings
+
+
 def get_findings(scan_id: str, db_path: str | Path | None = None) -> list[Finding]:
     path = init_db(db_path)
     with _connect(path) as conn:
