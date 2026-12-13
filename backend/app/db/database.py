@@ -42,6 +42,7 @@ def init_db(db_path: str | Path | None = None) -> Path:
                 resources_json TEXT NOT NULL,
                 finding_count INTEGER NOT NULL DEFAULT 0,
                 severity_counts_json TEXT NOT NULL,
+                notices_json TEXT NOT NULL DEFAULT '[]',
                 error TEXT
             );
 
@@ -65,6 +66,14 @@ def init_db(db_path: str | Path | None = None) -> Path:
             );
             """
         )
+        columns = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(scans)").fetchall()
+        }
+        if "notices_json" not in columns:
+            conn.execute(
+                "ALTER TABLE scans ADD COLUMN notices_json TEXT NOT NULL DEFAULT '[]'"
+            )
     return path
 
 
@@ -76,14 +85,15 @@ def save_scan(
     path = init_db(db_path)
     resources_payload = json.dumps([r.model_dump() for r in scan.resources])
     severity_payload = scan.severity_counts.model_dump_json()
+    notices_payload = json.dumps(scan.notices)
 
     with _connect(path) as conn:
         conn.execute(
             """
             INSERT OR REPLACE INTO scans (
                 id, filename, iac_type, status, created_at, raw_template,
-                resources_json, finding_count, severity_counts_json, error
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                resources_json, finding_count, severity_counts_json, notices_json, error
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 scan.id,
@@ -95,6 +105,7 @@ def save_scan(
                 resources_payload,
                 scan.finding_count,
                 severity_payload,
+                notices_payload,
                 scan.error,
             ),
         )
@@ -107,7 +118,7 @@ def get_scan(scan_id: str, db_path: str | Path | None = None) -> ScanSummary | N
         row = conn.execute(
             """
             SELECT id, filename, iac_type, status, created_at, resources_json,
-                   finding_count, severity_counts_json, error
+                   finding_count, severity_counts_json, notices_json, error
             FROM scans
             WHERE id = ?
             """,
@@ -119,6 +130,7 @@ def get_scan(scan_id: str, db_path: str | Path | None = None) -> ScanSummary | N
 
     resources = [ParsedResource.model_validate(item) for item in json.loads(row["resources_json"])]
     severity_counts = SeverityCounts.model_validate_json(row["severity_counts_json"])
+    notices = json.loads(row["notices_json"]) if row["notices_json"] else []
 
     return ScanSummary(
         id=row["id"],
@@ -130,6 +142,7 @@ def get_scan(scan_id: str, db_path: str | Path | None = None) -> ScanSummary | N
         resources=resources,
         finding_count=row["finding_count"],
         severity_counts=severity_counts,
+        notices=notices,
         error=row["error"],
     )
 

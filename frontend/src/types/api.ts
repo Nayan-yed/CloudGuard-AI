@@ -76,6 +76,7 @@ export interface ScanSummary {
   resources: ParsedResource[]
   finding_count: number
   severity_counts: SeverityCounts
+  notices?: string[]
   error: string | null
 }
 

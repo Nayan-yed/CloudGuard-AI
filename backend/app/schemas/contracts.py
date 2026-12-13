@@ -71,6 +71,7 @@ class ScanSummary(BaseModel):
     resources: list[ParsedResource] = Field(default_factory=list)
     finding_count: int = 0
     severity_counts: SeverityCounts = Field(default_factory=SeverityCounts)
+    notices: list[str] = Field(default_factory=list)
     error: str | None = None
 
 
