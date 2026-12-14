@@ -787,6 +787,16 @@
   color: var(--sev-medium);
 }
 
+.cg-before-after {
+  margin-top: var(--space-2);
+}
+
+.cg-compact-table th,
+.cg-compact-table td {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+}
+
 .cg-source-tag {
   font-size: 0.72rem;
   color: var(--text-secondary);
