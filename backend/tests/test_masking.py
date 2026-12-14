@@ -2,8 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
 from app.schemas import Finding
-from app.security import mask_template_and_findings, mask_text
+from app.security import (
+    SecretRestorationError,
+    mask_template_and_findings,
+    mask_text,
+    restore_secrets,
+)
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "samples"
 
@@ -70,3 +77,33 @@ Resources:
     # CloudFormation references and dynamic references must remain intact
     assert "!Ref AdminPassword" in masked
     assert "{{resolve:secretsmanager:my-db:SecretString:password}}" in masked
+
+
+def test_restore_secrets_happy_path_and_missing_placeholder_fails() -> None:
+    smap = {"<REDACTED_SECRET_1>": "MyOriginalValue123"}
+    ok = restore_secrets("ApiKey: <REDACTED_SECRET_1>\n", smap, fixing_hardcoded_secret=False)
+    assert ok == "ApiKey: MyOriginalValue123\n"
+
+    # Dropped or altered placeholder must fail safely
+    with pytest.raises(SecretRestorationError, match="dropped or altered"):
+        restore_secrets("ApiKey: <REDACTED_1>\n", smap, fixing_hardcoded_secret=False)
+
+    # Unknown leftover placeholder must fail safely
+    with pytest.raises(SecretRestorationError, match="unknown secret placeholder"):
+        restore_secrets(
+            "ApiKey: <REDACTED_SECRET_1>\nOther: <REDACTED_SECRET_9>\n",
+            smap,
+            fixing_hardcoded_secret=False,
+        )
+
+
+def test_hardcoded_secret_fix_requires_dynamic_ref_and_never_restores_password() -> None:
+    smap = {"<REDACTED_SECRET_1>": "FakeTestPassword123!DoNotUse"}
+    good_patch = "MasterUserPassword: '{{resolve:secretsmanager:analytics-db:SecretString:password}}'\n"
+    out = restore_secrets(good_patch, smap, fixing_hardcoded_secret=True)
+    assert "FakeTestPassword123!DoNotUse" not in out
+    assert "{{resolve:secretsmanager:analytics-db:SecretString:password}}" in out
+
+    # Leaving placeholder instead of dynamic reference must fail
+    with pytest.raises(SecretRestorationError, match="dynamic reference"):
+        restore_secrets("MasterUserPassword: <REDACTED_SECRET_1>\n", smap, fixing_hardcoded_secret=True)
