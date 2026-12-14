@@ -80,7 +80,7 @@ C:\venvs\cloudguard\Scripts\python.exe scripts/evaluate.py --delay-seconds 4.0
 
 Evaluated on **11 CloudFormation templates** (2 clean, 6 original vulnerable, 3 harder vulnerable; 10 target issues total) using model **`gemini-3.5-flash-lite`** across all 4 modes. All **11 / 11** samples completed across every mode (`0 not_run`). Pre-run matching rules are frozen in `evaluation/matching_rules.json`, raw outputs in `evaluation/raw_results.json`, full tables in `evaluation/results.md`, and manual review queue in `evaluation/review.md`.
 
-> **Small dataset note:** Eleven templates is a small benchmark, so results are reported as exact counts rather than percentages.
+> **Small dataset & single-run note:** Eleven templates evaluated in **one single run** is a small benchmark, so results are reported as exact counts rather than percentages and cannot support broad statistical claims.
 
 ### All 11 Comparable Samples (10 Target Issues)
 
@@ -109,9 +109,10 @@ Evaluated on **11 CloudFormation templates** (2 clean, 6 original vulnerable, 3 
 | `llm_rag` | 3 | 0 | 0 | 0 | 10.94s |
 | `hybrid` | 3 | 0 | 0 | 0 | 30.39s |
 
-### Key Takeaways
-- **Why combine scanners and an LLM (`hybrid`):** `scanner_only` missed `vuln_sg_db_port_open.yaml` (PostgreSQL port `5432` exposed to `0.0.0.0/0`), whereas `hybrid` detected it via the LLM (`10 / 10` total). Conversely, `llm_rag` non-deterministically missed `vuln_open_ssh.yaml` (SSH port `22`), whereas `hybrid` deterministically caught it via Checkov (`CKV_AWS_24`).
-- **Speed vs. assurance trade-off:** `llm_only` was fastest (`3.86s` avg) and caught `10 / 10` target issues on this small test set, but provides no deterministic static verification (`Confirmed` badges), no verified AWS documentation citations, and omitted all 13 defense-in-depth checks (S3 logging/versioning, RDS monitoring/Multi-AZ/IAM auth, CloudFormation correctness). `hybrid` (`23.26s` avg) delivers deterministic scanner confirmation, gap detection on harder patterns, and verified AWS links.
+### Key Takeaways (Strictly From This Single 11-Template Run)
+- **`hybrid` tied `llm_only` on target detection (`10 / 10`):** `hybrid` did not beat `llm_only` on target recall, and was slower (`23.26s` vs. `3.86s` avg). Both caught `vuln_sg_db_port_open.yaml` (PostgreSQL port `5432` open to `0.0.0.0/0`), which `scanner_only` (`9 / 10`) missed.
+- **Retrieval did not improve detection:** `llm_rag` (`9 / 10`, `7.44s` avg) scored one lower than `llm_only` (`10 / 10`, `3.86s` avg) because `llm_rag` returned `0` findings on `vuln_open_ssh.yaml` in this run. In this architecture, retrieval's observed value is grounding explanations with verified AWS documentation URLs rather than increasing detection count.
+- **What `hybrid` adds over `llm_only`:** While `llm_only` was fastest and tied on target detection, `hybrid` adds deterministic static-scanner confirmation (`Confirmed` badges, preventing non-deterministic LLM misses like `vuln_open_ssh.yaml` in `llm_rag`), 13 extra static best-practice/correctness checks, and verified AWS documentation citations.
 
 ---
 
