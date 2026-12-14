@@ -398,6 +398,18 @@ function App() {
           </section>
         )}
 
+        {/* Non-fatal notices (e.g. Qdrant fallback or LLM unavailable) */}
+        {scan && scan.status === 'completed' && scan.notices && scan.notices.length > 0 && (
+          <section className="cg-notice-card" role="status" aria-label="Scan notices">
+            <strong>Notice:</strong>
+            <ul className="cg-notice-list">
+              {scan.notices.map((msg, idx) => (
+                <li key={idx}>{msg}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* FINDINGS FIRST (when scan completed) */}
         {scan && scan.status === 'completed' && (
           <section className="cg-card" aria-label="Scan findings">
@@ -469,14 +481,15 @@ function App() {
               </label>
 
               <label className="cg-filter-group">
-                <span>Scanner</span>
+                <span>Source</span>
                 <select
                   value={sourceFilter}
                   onChange={(e) => setSourceFilter(e.target.value as FindingSource | 'ALL')}
                 >
-                  <option value="ALL">All scanners</option>
+                  <option value="ALL">All sources</option>
                   <option value="checkov">Checkov</option>
                   <option value="cfn-lint">cfn-lint</option>
+                  <option value="llm">AI-suggested (LLM)</option>
                 </select>
               </label>
 
@@ -544,6 +557,18 @@ function App() {
                             <td>
                               <div className="cg-finding-title">{getDisplayTitle(finding)}</div>
                               <div className="cg-finding-sources">
+                                <span
+                                  className={`cg-verify-pill ${
+                                    finding.confirmed ? 'cg-verify-confirmed' : 'cg-verify-ai'
+                                  }`}
+                                >
+                                  {finding.confirmed ? 'Confirmed' : 'AI-suggested'}
+                                </span>
+                                {finding.confidence === 'needs_review' && (
+                                  <span className="cg-verify-pill cg-verify-review">
+                                    Needs review
+                                  </span>
+                                )}
                                 {finding.sources.map((src) => (
                                   <span key={src} className="cg-source-tag">
                                     {src}
@@ -584,34 +609,68 @@ function App() {
                           {isExpanded && (
                             <tr className="cg-details-row">
                               <td colSpan={7}>
-                                <dl className="cg-details-grid">
-                                  <div>
-                                    <dt>Scanner message</dt>
-                                    <dd>{finding.title}</dd>
+                                <div className="cg-detail-stack">
+                                  <div className="cg-detail-explanation">
+                                    <div className="cg-detail-heading">Explanation</div>
+                                    {finding.explanation ? (
+                                      <p className="cg-explanation-text">{finding.explanation}</p>
+                                    ) : (
+                                      <p className="cg-muted-text">
+                                        No AI explanation available for this finding.
+                                      </p>
+                                    )}
                                   </div>
-                                  <div>
-                                    <dt>Category</dt>
-                                    <dd>
-                                      <code>{finding.category}</code>
-                                    </dd>
-                                  </div>
-                                  <div>
-                                    <dt>All rule IDs ({rules.length})</dt>
-                                    <dd className="cg-rule-list">
-                                      {rules.map((r) => (
-                                        <code key={r}>{r}</code>
-                                      ))}
-                                    </dd>
-                                  </div>
-                                  {finding.evidence && (
-                                    <div>
-                                      <dt>Evaluated properties / path</dt>
-                                      <dd className="cg-evidence-text">
-                                        <code>{finding.evidence}</code>
-                                      </dd>
+
+                                  {finding.references && finding.references.length > 0 && (
+                                    <div className="cg-detail-sources">
+                                      <div className="cg-detail-heading">AWS Documentation Sources</div>
+                                      <ul className="cg-ref-list">
+                                        {finding.references.map((ref) => (
+                                          <li key={ref.source_id}>
+                                            <a
+                                              href={ref.url}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              className="cg-ref-link"
+                                            >
+                                              {ref.title}
+                                            </a>
+                                            <span className="cg-ref-id">({ref.source_id})</span>
+                                          </li>
+                                        ))}
+                                      </ul>
                                     </div>
                                   )}
-                                </dl>
+
+                                  <dl className="cg-details-grid">
+                                    <div>
+                                      <dt>Scanner message</dt>
+                                      <dd>{finding.title}</dd>
+                                    </div>
+                                    <div>
+                                      <dt>Category</dt>
+                                      <dd>
+                                        <code>{finding.category}</code>
+                                      </dd>
+                                    </div>
+                                    <div>
+                                      <dt>All rule IDs ({rules.length})</dt>
+                                      <dd className="cg-rule-list">
+                                        {rules.map((r) => (
+                                          <code key={r}>{r}</code>
+                                        ))}
+                                      </dd>
+                                    </div>
+                                    {finding.evidence && (
+                                      <div>
+                                        <dt>Evaluated properties / path</dt>
+                                        <dd className="cg-evidence-text">
+                                          <code>{finding.evidence}</code>
+                                        </dd>
+                                      </div>
+                                    )}
+                                  </dl>
+                                </div>
                               </td>
                             </tr>
                           )}
