@@ -1,4 +1,12 @@
-import type { FindingsResponse, ScanSummary } from '../types/api'
+import type {
+  FindingsResponse,
+  RemediationProposal,
+  ReportFormat,
+  ReportResponse,
+  ScanSummary,
+  ValidateRemediationRequest,
+  ValidateRemediationResponse,
+} from '../types/api'
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://127.0.0.1:8000'
@@ -57,6 +65,55 @@ export async function getFindings(scanId: string): Promise<FindingsResponse> {
     throw new ApiError(await parseErrorMessage(response), response.status)
   }
   return (await response.json()) as FindingsResponse
+}
+
+export async function proposeRemediation(
+  scanId: string,
+  findingIds: string[],
+): Promise<RemediationProposal> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/scans/${encodeURIComponent(scanId)}/remediate`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ finding_ids: findingIds }),
+    },
+  )
+  if (!response.ok) {
+    throw new ApiError(await parseErrorMessage(response), response.status)
+  }
+  return (await response.json()) as RemediationProposal
+}
+
+export async function validateRemediation(
+  scanId: string,
+  payload: ValidateRemediationRequest,
+): Promise<ValidateRemediationResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/scans/${encodeURIComponent(scanId)}/validate-remediation`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  )
+  if (!response.ok) {
+    throw new ApiError(await parseErrorMessage(response), response.status)
+  }
+  return (await response.json()) as ValidateRemediationResponse
+}
+
+export async function fetchReport(
+  scanId: string,
+  format: ReportFormat,
+): Promise<ReportResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/scans/${encodeURIComponent(scanId)}/report?format=${encodeURIComponent(format)}`,
+  )
+  if (!response.ok) {
+    throw new ApiError(await parseErrorMessage(response), response.status)
+  }
+  return (await response.json()) as ReportResponse
 }
 
 export async function fetchSampleFile(sampleName: string): Promise<File> {
