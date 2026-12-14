@@ -4,12 +4,34 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import PlainTextResponse
 
-from app.db import get_findings, get_scan
+from app.db import (
+    get_findings,
+    get_latest_remediation,
+    get_raw_template,
+    get_scan,
+    save_remediation,
+    update_remediation_validation,
+)
 from app.parsers import TemplateParseError
-from app.schemas import FindingsResponse, ScanSummary
+from app.remediation import (
+    RemediationError,
+    build_report,
+    propose_remediation,
+    validate_remediation,
+)
+from app.schemas import (
+    FindingsResponse,
+    RemediationProposal,
+    RemediationRequest,
+    ReportFormat,
+    ReportResponse,
+    ScanSummary,
+    ValidateRemediationRequest,
+    ValidateRemediationResponse,
+)
 from app.services import execute_scan
 
 router = APIRouter(prefix="/api", tags=["scans"])
@@ -80,6 +102,92 @@ def read_scan_findings(scan_id: str) -> FindingsResponse:
             detail=f"Scan '{scan_id}' not found.",
         )
     return FindingsResponse(scan_id=scan_id, findings=get_findings(scan_id))
+
+
+@router.post(
+    "/scans/{scan_id}/remediate",
+    response_model=RemediationProposal,
+    status_code=status.HTTP_201_CREATED,
+)
+def remediate_scan(scan_id: str, body: RemediationRequest) -> RemediationProposal:
+    scan = get_scan(scan_id)
+    raw_template = get_raw_template(scan_id)
+    if scan is None or raw_template is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Scan '{scan_id}' not found.",
+        )
+
+    findings = get_findings(scan_id)
+    try:
+        proposal = propose_remediation(
+            scan_id=scan_id,
+            raw_template=raw_template,
+            all_findings=findings,
+            finding_ids=body.finding_ids,
+            filename=scan.filename,
+        )
+    except RemediationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    save_remediation(proposal)
+    return proposal
+
+
+@router.post(
+    "/scans/{scan_id}/validate-remediation",
+    response_model=ValidateRemediationResponse,
+)
+def validate_scan_remediation(
+    scan_id: str,
+    body: ValidateRemediationRequest,
+) -> ValidateRemediationResponse:
+    scan = get_scan(scan_id)
+    raw_template = get_raw_template(scan_id)
+    if scan is None or raw_template is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Scan '{scan_id}' not found.",
+        )
+
+    findings = get_findings(scan_id)
+    result = validate_remediation(
+        scan_id=scan_id,
+        original_template=raw_template,
+        proposed_template=body.proposed_template,
+        original_findings=findings,
+        target_finding_ids=body.finding_ids,
+        filename=scan.filename,
+        remediation_id=body.remediation_id,
+    )
+    if body.remediation_id:
+        update_remediation_validation(body.remediation_id, result)
+    return result
+
+
+@router.get("/scans/{scan_id}/report", response_model=ReportResponse)
+def export_scan_report(
+    scan_id: str,
+    format: ReportFormat = Query(default="markdown"),
+) -> ReportResponse:
+    scan = get_scan(scan_id)
+    if scan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Scan '{scan_id}' not found.",
+        )
+    findings = get_findings(scan_id)
+    remediation, validation = get_latest_remediation(scan_id)
+    return build_report(
+        scan=scan,
+        findings=findings,
+        fmt=format,
+        remediation=remediation,
+        validation=validation,
+    )
 
 
 @router.get("/samples/{sample_name}", response_class=PlainTextResponse)
