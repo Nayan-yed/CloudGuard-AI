@@ -1,7 +1,7 @@
 # CloudGuard AI — Build Progress
 
 ## Current Phase
-- **Phase 3: Retrieval and AI analysis** — **COMPLETE** (on branch `phase-3`, awaiting merge approval)
+- **Phase 4: Fix and validate** — **COMPLETE** (on branch `phase-4`, awaiting merge approval)
 
 ## Phase 0: Setup (merged to `main`)
 - Initialized Git repo, `docs/BUILD_PLAN.md`, `AGENTS.md`, `.agents/skills/finish-phase/SKILL.md`, `.env.example`, `.gitignore`, Python 3.12 venv (`C:\venvs\cloudguard`), React + TypeScript + Vite app, frozen shared contracts, 8 test templates, draft `samples/expected.json`, and raw scanner JSON outputs in `samples/scan_output/`.
@@ -12,26 +12,32 @@
 ## Phase 2: Scanning & UI Polish (merged to `main`)
 - Built Checkov + cfn-lint subprocess runner, real-output JSON parsers, `severity_map.json`, finding deduplication/merger, scan service, dark security-dashboard UI (`ui-polish`), findings-first layout, plain category titles, and "Show details" toggle.
 
-## Phase 3: Retrieval and AI analysis
-### Done
-- **Scanner speedup (`backend/app/scanners/runner.py`):** Parallelized Checkov and cfn-lint execution (`ThreadPoolExecutor`) with Checkov `--skip-download` and `BC_SKIP_MAPPING=TRUE`, reducing full 8-sample `test_expected_targets.py` runtime from `326.66s` to `66.78s` (~8.3s avg/scan) with all 7/7 targets still detected. Hardened `_resolve_binary` so `.env` overrides fall back to `Path(sys.executable).parent` if a configured path does not exist.
-- **Official AWS guidance (`knowledge/`):** Opened 14 official `docs.aws.amazon.com` pages (all HTTP 200) and wrote 14 paraphrased guidance notes with exact URLs, `accessed_date: 2026-12-14`, `resource_types`, and `categories`.
-- **Qdrant Cloud ingestion (`scripts/ingest_knowledge.py`):** Ingested all 14 guidance notes into Qdrant Cloud (`collection='cloudguard'`, 14 points, 384-dim cosine). **FastEmbed runs the `BAAI/bge-small-en-v1.5` embedding model** locally via ONNX runtime.
-- **Retrieval with local fallback (`backend/app/retrieval/`):** Retrieves top 3–5 AWS guidance notes per finding (or by resource type when scanners find nothing) with Qdrant timeout, client reuse (`check_compatibility=False`), and automatic local lexical fallback + notice when Qdrant is unavailable.
-- **Secret masking (`backend/app/security/masking.py`):** Masks `password`/`secret`/`token`/`key` properties, sensitive/`NoEcho` parameter defaults, AWS access keys (`AKIA`/`ASIA`/`A3T`), and finding evidence/snippets before any LLM call. Never sends sample filenames to the LLM.
-- **Single-call LLM analyzer (`backend/app/llm/`):** Vendor-neutral adapter (Gemini + OpenAI-compatible, timeout enforced) making 1 structured JSON call per scan with strict Pydantic validation, 1 retry, graceful fallback preserving all scanner findings, verified-only citations (hallucinated `source_id`s stripped), immutable scanner severity/confirmed flags, and `needs_review` for AI-only findings lacking resource/evidence.
-- **LangGraph scan workflow (`backend/app/workflows/scan_graph.py`):** Stateful LangGraph workflow supporting `scanner_only`, `llm_only`, `llm_rag`, and `hybrid` (default) modes; `llm_only` and `llm_rag` never receive scanner results; `hybrid` calls the LLM even when scanners find nothing.
-- **Schema & UI (`contracts.py`, `api.ts`, `App.tsx`, `App.css`):** Added optional `notices: list[str]` to `ScanSummary` (persisted in SQLite), **Confirmed** / **AI-suggested** / **Needs review** badges, AI explanation + clickable AWS documentation links inside **"Show details"**, and non-fatal notice banners following `AGENTS.md` dark theme rules.
-- **Verification:** All 36 mocked backend tests pass, `test_expected_targets.py` passes (7/7 targets), `npm --prefix frontend run build` passes, and live hybrid exit test on `vuln_public_s3.yaml` completed in `71.17s` using Qdrant Cloud with 4/4 findings explained and linked to verified AWS docs (while `vuln_hardcoded_password.yaml` demonstrated graceful fallback preserving all 5 scanner findings on transient Gemini `HTTP 503`).
+## Phase 3: Retrieval and AI analysis (merged to `main`)
+- Added 14 paraphrased official AWS documentation notes in `knowledge/`, Qdrant Cloud ingestion (`scripts/ingest_knowledge.py`, 14 points, FastEmbed running `BAAI/bge-small-en-v1.5`, 384-dim cosine), retrieval with local fallback, secret masking, single-call LLM analyzer, 4-mode LangGraph scan workflow (`scanner_only`, `llm_only`, `llm_rag`, `hybrid`), and frontend detail panel with badges, explanations, AWS links, and notices.
 
-### Notes for Phase 4 & Later Phases
-- **Embeddings:** FastEmbed runs `BAAI/bge-small-en-v1.5` (384-dim, cosine) locally via ONNX.
-- **Secret restoration:** `mask_template_and_findings` returns `secret_map` locally so Phase 4 can restore masked values in proposed remediation templates without ever exposing raw secrets to the LLM.
-- **Workflow modes:** `run_scan_workflow(..., mode=...)` already supports `scanner_only`, `llm_only`, `llm_rag`, and `hybrid` for Phase 5 evaluation.
+## Phase 4: Fix and validate
+### Done
+- **Small fixes & scan speedup (`adapter.py`, `retriever.py`, `scan_graph.py`):**
+  - Added Gemini `HTTP 503` retry-twice backoff (`1.5s`, `3.0s`), per-call `max_output_tokens` (`2048` analysis / `8192` remediation), and `MAX_TOKENS` / `length` truncation rejection.
+  - Batched Qdrant queries via `query_batch_points` + pre-warmed FastEmbed in parallel with scanners, cutting full hybrid scan time on `vuln_public_s3.yaml` from **`30.24s` to `25.46s`** (under 30s, with Qdrant + Gemini succeeding).
+- **Remediation Validator written & tested FIRST (`backend/app/remediation/validator.py`, `backend/tests/test_remediation_validator.py`):**
+  - Enforces all 4 resolution rules (valid syntax & no new cfn-lint errors, original check cleared, no deleted or renamed resources, no new security findings).
+  - Returns `needs_manual_review` for AI-only findings and treats scanner failures/timeouts during validation as `unresolved` (never resolved).
+  - Verified with 7 unit tests including deleted-resource and renamed-resource tests.
+- **Local Secret Restoration (`backend/app/security/masking.py`):**
+  - Restores non-hardcoded placeholders locally, fails safely (`SecretRestorationError`) if any placeholder is missing/changed/unknown, and enforces CloudFormation dynamic references without ever restoring hardcoded passwords.
+- **LLM Remediation Generator, Reports & API (`generator.py`, `report.py`, `database.py`, `scans.py`):**
+  - Requests the smallest minimal change, rejects truncated/unparseable templates, computes unified diffs on masked templates (including removed password lines), never overwrites original uploaded templates in SQLite, appends a prerequisite note that dynamic-reference secrets must exist in AWS before deployment, and exports masked Markdown & JSON reports.
+  - Wired `POST /api/scans/{id}/remediate`, `POST /api/scans/{id}/validate-remediation`, and `GET /api/scans/{id}/report`.
+- **Frontend Fix, Diff, Validation, Approval & Export (`App.tsx`, `App.css`, `client.ts`):**
+  - Added finding selection checkboxes, **Propose Fix**, dark-themed masked unified diff viewer, **Validate Fix** with **Resolved** / **Unresolved** / **Needs manual review** badges, mandatory validation + approval checkbox before **Download Patched Template** (with clear warning if anything is unresolved/needs review, and automatic clearing when proposal changes), and **Export Markdown** / **Export JSON** buttons.
+- **Verification:**
+  - All 47 mocked backend tests pass (`6.98s`), `npm --prefix frontend run build` passes (`509ms`).
+  - Real end-to-end exit test on `samples/vuln_public_s3.yaml`: `scan=25.46s` (Qdrant + Gemini, `notices=[]`), `propose=4.31s` (minimal 5-line diff), `validate=7.20s` (`valid_syntax=True`, `resources_preserved=True`, `new_findings=0`, `s3_public_access -> resolved`), Markdown & JSON reports exported.
 
 ### Broken / Blocked
 - None.
 
 ## Next
-- User tests Phase 3 in the browser and approves merging `phase-3` into `main`.
-- Start **Phase 4: Fix and validate** in a fresh conversation.
+- User tests Phase 4 in the browser and approves merging `phase-4` into `main`.
+- Start **Phase 5: Evaluate and polish** in a fresh conversation.
