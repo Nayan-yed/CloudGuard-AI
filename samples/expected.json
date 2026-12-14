@@ -1,21 +1,24 @@
 {
-  "schema_version": "1.0",
-  "notes": "Hand-authored draft before running any scanners. target_issues lists the intended security issues per template; other_scanner_findings records additional valid scanner checks separately so they are not counted as false alarms.",
+  "schema_version": "1.1",
+  "notes": "Hand-authored expected targets before running evaluation. Original 8 samples (suite='original') plus 3 harder samples (suite='harder'). target_issues lists the intended security issues per template; other_scanner_findings records additional valid scanner checks separately so they are not counted as false alarms.",
   "samples": [
     {
       "file": "samples/clean_s3_private.yaml",
+      "suite": "original",
       "kind": "clean",
       "target_issues": [],
       "other_scanner_findings": []
     },
     {
       "file": "samples/clean_sg_iam.yaml",
+      "suite": "original",
       "kind": "clean",
       "target_issues": [],
       "other_scanner_findings": []
     },
     {
       "file": "samples/vuln_public_s3.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -30,6 +33,7 @@
     },
     {
       "file": "samples/vuln_unencrypted_ebs.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -44,6 +48,7 @@
     },
     {
       "file": "samples/vuln_rds_unencrypted_public.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -65,6 +70,7 @@
     },
     {
       "file": "samples/vuln_wildcard_iam.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -79,6 +85,7 @@
     },
     {
       "file": "samples/vuln_open_ssh.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -93,6 +100,7 @@
     },
     {
       "file": "samples/vuln_hardcoded_password.yaml",
+      "suite": "original",
       "kind": "vulnerable",
       "target_issues": [
         {
@@ -101,6 +109,51 @@
           "category": "hardcoded_secret",
           "severity": "CRITICAL",
           "summary": "RDS DB instance contains a hard-coded plaintext MasterUserPassword instead of a Secrets Manager reference or NoEcho parameter."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_iam_passrole_privesc.yaml",
+      "suite": "harder",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "AutomationWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "category": "iam_privilege_escalation",
+          "severity": "CRITICAL",
+          "summary": "IAM role combines iam:PassRole and ec2:RunInstances on Resource '*' allowing privilege escalation."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_iam_public_trust_policy.yaml",
+      "suite": "harder",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "ExternalAuditRole",
+          "resource_type": "AWS::IAM::Role",
+          "category": "iam_public_trust_policy",
+          "severity": "CRITICAL",
+          "summary": "IAM role trust policy allows Principal AWS '*' to call sts:AssumeRole without restricting who can assume the role."
+        }
+      ],
+      "other_scanner_findings": []
+    },
+    {
+      "file": "samples/vuln_sg_db_port_open.yaml",
+      "suite": "harder",
+      "kind": "vulnerable",
+      "target_issues": [
+        {
+          "resource_id": "DatabaseSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "category": "network_open_database",
+          "severity": "HIGH",
+          "summary": "Security group allows unrestricted PostgreSQL (port 5432) ingress from 0.0.0.0/0."
         }
       ],
       "other_scanner_findings": []
