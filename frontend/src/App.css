@@ -552,8 +552,103 @@
 
 .cg-finding-sources {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1);
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+.cg-verify-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.08rem 0.45rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.cg-verify-confirmed {
+  background-color: var(--sev-info-bg);
+  border: 1px solid var(--sev-info-border);
+  color: var(--sev-info);
+}
+
+.cg-verify-ai {
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.cg-verify-review {
+  background-color: var(--sev-medium-bg);
+  border: 1px solid var(--sev-medium-border);
+  color: var(--sev-medium);
+}
+
+.cg-notice-card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--sev-medium-bg);
+  border: 1px solid var(--sev-medium-border);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.cg-notice-card strong {
+  color: var(--sev-medium);
+}
+
+.cg-notice-list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.25rem;
+  color: var(--text-primary);
+}
+
+.cg-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cg-detail-heading {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.cg-explanation-text {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.cg-ref-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cg-ref-link {
+  color: var(--accent);
+  text-decoration: underline;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.cg-ref-link:hover {
+  color: var(--accent-hover);
+}
+
+.cg-ref-id {
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }
 
 .cg-source-tag {

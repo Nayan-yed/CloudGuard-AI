@@ -22,6 +22,9 @@ def _mock_clean_scanners(_path: Path) -> RawScanOutputs:
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     db_file = tmp_path / "test_cloudguard.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.setenv("QDRANT_URL", "")
+    monkeypatch.setenv("QDRANT_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setattr("app.services.scan_service.run_all_scanners", _mock_clean_scanners)
     with TestClient(app) as test_client:
         yield test_client
@@ -33,6 +36,9 @@ def test_upload_valid_yaml_with_intrinsic_tags_and_persist_after_reload(
 ) -> None:
     db_file = tmp_path / "persist.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.setenv("QDRANT_URL", "")
+    monkeypatch.setenv("QDRANT_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setattr("app.services.scan_service.run_all_scanners", _mock_clean_scanners)
 
     yaml_bytes = (SAMPLES_DIR / "clean_s3_private.yaml").read_bytes()

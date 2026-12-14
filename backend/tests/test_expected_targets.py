@@ -18,6 +18,10 @@ def test_all_seven_expected_targets_detected_through_api(
 ) -> None:
     db_file = tmp_path / "expected_targets.db"
     monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    # Keep unit/API target verification offline (no real LLM or Qdrant calls)
+    monkeypatch.setenv("QDRANT_URL", "")
+    monkeypatch.setenv("QDRANT_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
 
     expected_data = json.loads(EXPECTED_PATH.read_text(encoding="utf-8"))
     total_targets = 0

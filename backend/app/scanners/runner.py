@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,7 +41,12 @@ def _scripts_dir() -> Path:
 def _resolve_binary(env_var: str, candidates: list[str]) -> str:
     override = os.environ.get(env_var, "").strip()
     if override:
-        return override
+        override_path = Path(override)
+        if override_path.is_file():
+            return str(override_path)
+        found = shutil.which(override)
+        if found:
+            return found
 
     scripts = _scripts_dir()
     for name in candidates:
@@ -57,6 +64,8 @@ def _build_env() -> dict[str, str]:
     path_entries = current_path.split(os.pathsep) if current_path else []
     if not path_entries or Path(path_entries[0]).resolve() != Path(scripts).resolve():
         env["PATH"] = f"{scripts}{os.pathsep}{current_path}" if current_path else scripts
+    env.setdefault("BC_SKIP_MAPPING", "TRUE")
+    env.setdefault("LOG_LEVEL", "ERROR")
     return env
 
 
@@ -85,6 +94,7 @@ def run_checkov(template_path: Path, timeout_seconds: int | None = None) -> str:
         "json",
         "--quiet",
         "--compact",
+        "--skip-download",
     ]
 
     try:
@@ -178,8 +188,11 @@ def run_all_scanners(
     template_path: Path,
     timeout_seconds: int | None = None,
 ) -> RawScanOutputs:
-    checkov_json = run_checkov(template_path, timeout_seconds=timeout_seconds)
-    cfn_lint_json = run_cfn_lint(template_path, timeout_seconds=timeout_seconds)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ckv_future = pool.submit(run_checkov, template_path, timeout_seconds)
+        lint_future = pool.submit(run_cfn_lint, template_path, timeout_seconds)
+        checkov_json = ckv_future.result()
+        cfn_lint_json = lint_future.result()
     return RawScanOutputs(
         checkov_json=checkov_json,
         cfn_lint_json=cfn_lint_json,
