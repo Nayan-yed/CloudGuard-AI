@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -40,7 +41,12 @@ def _scripts_dir() -> Path:
 def _resolve_binary(env_var: str, candidates: list[str]) -> str:
     override = os.environ.get(env_var, "").strip()
     if override:
-        return override
+        override_path = Path(override)
+        if override_path.is_file():
+            return str(override_path)
+        found = shutil.which(override)
+        if found:
+            return found
 
     scripts = _scripts_dir()
     for name in candidates:
