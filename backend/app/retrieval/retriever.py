@@ -136,16 +136,7 @@ class GuidanceRetriever:
             )
         return self._cached_client
 
-    def _query_qdrant(self, query_text: str, top_k: int) -> list[GuidanceDocument]:
-        client = self._get_client()
-        vector = embed_texts([query_text])[0]
-        response = client.query_points(
-            collection_name=self.collection_name,
-            query=vector,
-            limit=top_k,
-            with_payload=True,
-        )
-        points = getattr(response, "points", response)
+    def _points_to_docs(self, points: Any) -> list[GuidanceDocument]:
         results: list[GuidanceDocument] = []
         for point in points:
             payload = getattr(point, "payload", None) or {}
@@ -167,6 +158,53 @@ class GuidanceRetriever:
                     )
                 )
         return results
+
+    def _query_qdrant(self, query_text: str, top_k: int) -> list[GuidanceDocument]:
+        client = self._get_client()
+        vector = embed_texts([query_text])[0]
+        response = client.query_points(
+            collection_name=self.collection_name,
+            query=vector,
+            limit=top_k,
+            with_payload=True,
+        )
+        points = getattr(response, "points", response)
+        return self._points_to_docs(points)
+
+    def _query_qdrant_batch(
+        self,
+        query_texts: list[str],
+        top_k: int,
+    ) -> list[list[GuidanceDocument]]:
+        client = self._get_client()
+        vectors = embed_texts(query_texts)
+        if hasattr(client, "query_batch_points"):
+            from qdrant_client.models import QueryRequest
+
+            requests = [
+                QueryRequest(query=vec, limit=top_k, with_payload=True)
+                for vec in vectors
+            ]
+            responses = client.query_batch_points(
+                collection_name=self.collection_name,
+                requests=requests,
+            )
+            return [
+                self._points_to_docs(getattr(resp, "points", resp))
+                for resp in responses
+            ]
+
+        # Fallback for injected/mock clients that only implement query_points
+        batches: list[list[GuidanceDocument]] = []
+        for vec in vectors:
+            resp = client.query_points(
+                collection_name=self.collection_name,
+                query=vec,
+                limit=top_k,
+                with_payload=True,
+            )
+            batches.append(self._points_to_docs(getattr(resp, "points", resp)))
+        return batches
 
     def retrieve_for_query(
         self,
@@ -249,18 +287,35 @@ class GuidanceRetriever:
             if not queries:
                 queries = [("AWS CloudFormation security best practices", set(), set())]
 
+        top_k = max(3, min(5, top_k_per_query))
+        if self._injected_client is not None or (self.qdrant_url and self.qdrant_api_key):
+            try:
+                batches = self._query_qdrant_batch(
+                    [q_text for q_text, _, _ in queries],
+                    top_k=top_k,
+                )
+                for docs in batches:
+                    for doc in docs:
+                        if doc.source_id not in collected:
+                            collected[doc.source_id] = doc
+                if collected:
+                    return RetrievalResult(
+                        documents=list(collected.values()),
+                        used_qdrant=True,
+                        used_fallback=False,
+                        notice=None,
+                    )
+                notice = "Qdrant returned no matches — using local AWS guidance fallback."
+                used_fallback = True
+            except Exception as exc:
+                notice = f"Qdrant unavailable ({type(exc).__name__}) — using local AWS guidance fallback."
+                used_fallback = True
+        else:
+            notice = "Qdrant not configured — using local AWS guidance fallback."
+            used_fallback = True
+
         for q_text, cats, rtypes in queries:
-            res = self.retrieve_for_query(
-                query_text=q_text,
-                categories=cats,
-                resource_types=rtypes,
-                top_k=top_k_per_query,
-            )
-            used_qdrant = used_qdrant or res.used_qdrant
-            used_fallback = used_fallback or res.used_fallback
-            if res.notice and not notice:
-                notice = res.notice
-            for doc in res.documents:
+            for doc in _local_rank(self._local_docs, q_text, cats, rtypes, top_k):
                 if doc.source_id not in collected:
                     collected[doc.source_id] = doc
 
