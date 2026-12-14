@@ -10,7 +10,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterator
 
-from app.schemas.contracts import Finding, ParsedResource, ScanSummary, SeverityCounts
+from app.schemas.contracts import (
+    Finding,
+    ParsedResource,
+    RemediationProposal,
+    ScanSummary,
+    SeverityCounts,
+    ValidateRemediationResponse,
+)
 
 DEFAULT_DB_PATH = Path("cloudguard.db")
 
@@ -180,3 +187,90 @@ def get_findings(scan_id: str, db_path: str | Path | None = None) -> list[Findin
             (scan_id,),
         ).fetchall()
     return [Finding.model_validate_json(row["data_json"]) for row in rows]
+
+
+def get_raw_template(scan_id: str, db_path: str | Path | None = None) -> str | None:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        row = conn.execute(
+            "SELECT raw_template FROM scans WHERE id = ?",
+            (scan_id,),
+        ).fetchone()
+    return str(row["raw_template"]) if row is not None else None
+
+
+def save_remediation(
+    proposal: RemediationProposal,
+    db_path: str | Path | None = None,
+) -> RemediationProposal:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO remediations (
+                id, scan_id, finding_ids_json, proposed_template, diff, summary,
+                validation_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)
+            """,
+            (
+                proposal.id,
+                proposal.scan_id,
+                json.dumps(proposal.finding_ids),
+                proposal.proposed_template,
+                proposal.diff,
+                proposal.summary,
+                proposal.created_at.isoformat(),
+            ),
+        )
+    return proposal
+
+
+def update_remediation_validation(
+    remediation_id: str,
+    validation: ValidateRemediationResponse,
+    db_path: str | Path | None = None,
+) -> None:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        conn.execute(
+            "UPDATE remediations SET validation_json = ? WHERE id = ?",
+            (validation.model_dump_json(), remediation_id),
+        )
+
+
+def get_latest_remediation(
+    scan_id: str,
+    db_path: str | Path | None = None,
+) -> tuple[RemediationProposal | None, ValidateRemediationResponse | None]:
+    path = init_db(db_path)
+    with _connect(path) as conn:
+        row = conn.execute(
+            """
+            SELECT id, scan_id, finding_ids_json, proposed_template, diff,
+                   summary, validation_json, created_at
+            FROM remediations
+            WHERE scan_id = ?
+            ORDER BY rowid DESC
+            LIMIT 1
+            """,
+            (scan_id,),
+        ).fetchone()
+
+    if row is None:
+        return None, None
+
+    proposal = RemediationProposal(
+        id=row["id"],
+        scan_id=row["scan_id"],
+        finding_ids=json.loads(row["finding_ids_json"]),
+        proposed_template=row["proposed_template"],
+        diff=row["diff"],
+        summary=row["summary"],
+        created_at=datetime.fromisoformat(row["created_at"]),
+    )
+    validation = (
+        ValidateRemediationResponse.model_validate_json(row["validation_json"])
+        if row["validation_json"]
+        else None
+    )
+    return proposal, validation

@@ -10,6 +10,7 @@ Supports 4 modes for Phase 5 evaluation and Phase 3 hybrid operation:
 from __future__ import annotations
 
 import tempfile
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Literal, TypedDict
@@ -85,6 +86,12 @@ def run_scan_workflow(
     def node_run_scanners(state: ScanGraphState) -> ScanGraphState:
         if state["mode"] in ("llm_only", "llm_rag"):
             return {"scanner_findings": [], "failed": False, "error": None}
+
+        # Pre-warm FastEmbed in background while scanners run so retrieval adds <1s
+        if state["mode"] == "hybrid" and active_retriever.qdrant_url and active_retriever.qdrant_api_key:
+            from app.retrieval.retriever import get_embedder
+
+            threading.Thread(target=get_embedder, daemon=True).start()
 
         temp_path: Path | None = None
         try:

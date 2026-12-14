@@ -3,16 +3,22 @@ import type { ChangeEvent, DragEvent } from 'react'
 import {
   API_BASE_URL,
   ApiError,
+  fetchReport,
   fetchSampleFile,
   getFindings,
+  proposeRemediation,
   uploadTemplate,
+  validateRemediation,
 } from './api/client'
 import type {
   Finding,
   FindingKind,
   FindingSource,
+  RemediationProposal,
+  ReportFormat,
   ScanSummary,
   Severity,
+  ValidateRemediationResponse,
 } from './types/api'
 import './App.css'
 
@@ -75,7 +81,26 @@ function App() {
   const [severityFilter, setSeverityFilter] = useState<Severity | 'ALL'>('ALL')
   const [kindFilter, setKindFilter] = useState<FindingKind | 'ALL'>('ALL')
   const [sourceFilter, setSourceFilter] = useState<FindingSource | 'ALL'>('ALL')
+
+  // Phase 4 remediation, validation, approval, and report export state
+  const [selectedFindingIds, setSelectedFindingIds] = useState<string[]>([])
+  const [proposal, setProposal] = useState<RemediationProposal | null>(null)
+  const [validation, setValidation] = useState<ValidateRemediationResponse | null>(null)
+  const [approvedDownload, setApprovedDownload] = useState(false)
+  const [isRemediating, setIsRemediating] = useState(false)
+  const [isValidating, setIsValidating] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [remediationError, setRemediationError] = useState<string | null>(null)
+
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  function clearRemediationState() {
+    setSelectedFindingIds([])
+    setProposal(null)
+    setValidation(null)
+    setApprovedDownload(false)
+    setRemediationError(null)
+  }
 
   function resetFilters() {
     setSeverityFilter('ALL')
@@ -88,8 +113,117 @@ function App() {
     setFindings([])
     setExpandedIds({})
     setError(null)
+    clearRemediationState()
     resetFilters()
     setShowUploadPanel(true)
+  }
+
+  function toggleFindingSelection(findingId: string) {
+    setSelectedFindingIds((prev) =>
+      prev.includes(findingId) ? prev.filter((id) => id !== findingId) : [...prev, findingId],
+    )
+  }
+
+  async function handleProposeFix() {
+    if (!scan || selectedFindingIds.length === 0) return
+    setRemediationError(null)
+    // Changing/regenerating proposal clears any prior validation and approval
+    setValidation(null)
+    setApprovedDownload(false)
+    setIsRemediating(true)
+    try {
+      const result = await proposeRemediation(scan.id, selectedFindingIds)
+      setProposal(result)
+    } catch (err) {
+      setProposal(null)
+      if (err instanceof ApiError) {
+        setRemediationError(err.message)
+      } else if (err instanceof Error) {
+        setRemediationError(`Could not generate fix (${err.message}).`)
+      } else {
+        setRemediationError('Could not generate remediation proposal.')
+      }
+    } finally {
+      setIsRemediating(false)
+    }
+  }
+
+  async function handleValidateFix() {
+    if (!scan || !proposal) return
+    setRemediationError(null)
+    setApprovedDownload(false)
+    setIsValidating(true)
+    try {
+      const result = await validateRemediation(scan.id, {
+        remediation_id: proposal.id,
+        finding_ids: proposal.finding_ids,
+        proposed_template: proposal.proposed_template,
+      })
+      setValidation(result)
+    } catch (err) {
+      setValidation(null)
+      if (err instanceof ApiError) {
+        setRemediationError(err.message)
+      } else if (err instanceof Error) {
+        setRemediationError(`Could not validate fix (${err.message}).`)
+      } else {
+        setRemediationError('Could not validate proposed remediation.')
+      }
+    } finally {
+      setIsValidating(false)
+    }
+  }
+
+  function triggerDownload(filename: string, content: string, mimeType: string) {
+    const blob = new Blob([content], { type: mimeType })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  function handleDownloadPatchedTemplate() {
+    if (!scan || !proposal || !validation || !approvedDownload) return
+    const dotIdx = scan.filename.lastIndexOf('.')
+    const patchedName =
+      dotIdx > 0
+        ? `${scan.filename.slice(0, dotIdx)}.patched${scan.filename.slice(dotIdx)}`
+        : `${scan.filename}.patched.yaml`
+    triggerDownload(patchedName, proposal.proposed_template, 'text/yaml;charset=utf-8')
+  }
+
+  async function handleExportReport(format: ReportFormat) {
+    if (!scan) return
+    setRemediationError(null)
+    setIsExporting(true)
+    try {
+      const report = await fetchReport(scan.id, format)
+      if (format === 'json') {
+        const text =
+          typeof report.content === 'string'
+            ? report.content
+            : JSON.stringify(report.content, null, 2)
+        triggerDownload(`cloudguard-report-${scan.id.slice(0, 8)}.json`, text, 'application/json')
+      } else {
+        const text =
+          typeof report.content === 'string'
+            ? report.content
+            : JSON.stringify(report.content, null, 2)
+        triggerDownload(`cloudguard-report-${scan.id.slice(0, 8)}.md`, text, 'text/markdown')
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setRemediationError(err.message)
+      } else if (err instanceof Error) {
+        setRemediationError(`Could not export report (${err.message}).`)
+      }
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   function toggleDetails(findingId: string) {
@@ -99,6 +233,7 @@ function App() {
   async function runUploadAndFetch(file: File) {
     setError(null)
     setExpandedIds({})
+    clearRemediationState()
     resetFilters()
 
     if (file.size > MAX_FILE_BYTES) {
@@ -159,6 +294,7 @@ function App() {
   async function handleUseSample(sampleName: string) {
     setError(null)
     setExpandedIds({})
+    clearRemediationState()
     resetFilters()
     setIsScanning(true)
     setActiveFileLabel(sampleName)
@@ -421,14 +557,34 @@ function App() {
                   {scan.finding_count} total
                 </p>
               </div>
-              <button
-                type="button"
-                className="cg-btn cg-btn-secondary cg-btn-sm"
-                onClick={handleScanAnother}
-                disabled={isScanning}
-              >
-                Scan another file
-              </button>
+              <div className="cg-header-actions">
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-primary cg-btn-sm"
+                  disabled={selectedFindingIds.length === 0 || isRemediating || isScanning}
+                  onClick={() => void handleProposeFix()}
+                >
+                  {isRemediating
+                    ? 'Proposing fix...'
+                    : `Propose Fix (${selectedFindingIds.length} selected)`}
+                </button>
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-secondary cg-btn-sm"
+                  disabled={isExporting}
+                  onClick={() => void handleExportReport('markdown')}
+                >
+                  Export Markdown
+                </button>
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-secondary cg-btn-sm"
+                  disabled={isExporting}
+                  onClick={() => void handleExportReport('json')}
+                >
+                  Export JSON
+                </button>
+              </div>
             </div>
 
             <div className="cg-severity-grid" aria-label="Severity counts">
@@ -517,6 +673,7 @@ function App() {
                 <table className="cg-table">
                   <thead>
                     <tr>
+                      <th aria-label="Select finding for remediation">Fix</th>
                       <th>Severity</th>
                       <th>Type</th>
                       <th>Issue</th>
@@ -531,9 +688,19 @@ function App() {
                       const rules =
                         finding.rule_ids.length > 0 ? finding.rule_ids : [finding.rule_id]
                       const isExpanded = Boolean(expandedIds[finding.id])
+                      const isSelected = selectedFindingIds.includes(finding.id)
                       return (
                         <Fragment key={finding.id}>
                           <tr className={isExpanded ? 'cg-row-expanded' : ''}>
+                            <td>
+                              <input
+                                type="checkbox"
+                                className="cg-checkbox"
+                                checked={isSelected}
+                                aria-label={`Select ${getDisplayTitle(finding)} for remediation`}
+                                onChange={() => toggleFindingSelection(finding.id)}
+                              />
+                            </td>
                             <td>
                               <span
                                 className={`cg-pill cg-pill-${finding.severity.toLowerCase()}`}
@@ -608,7 +775,7 @@ function App() {
                           </tr>
                           {isExpanded && (
                             <tr className="cg-details-row">
-                              <td colSpan={7}>
+                              <td colSpan={8}>
                                 <div className="cg-detail-stack">
                                   <div className="cg-detail-explanation">
                                     <div className="cg-detail-heading">Explanation</div>
@@ -679,6 +846,172 @@ function App() {
                     })}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* REMEDIATION DIFF, VALIDATION & APPROVAL PANEL */}
+        {scan && scan.status === 'completed' && (remediationError || proposal || isRemediating) && (
+          <section className="cg-card" aria-label="Remediation proposal and validation">
+            <div className="cg-section-header">
+              <div>
+                <h2>Proposed Remediation</h2>
+                <p className="cg-muted-text">
+                  Review the masked diff and run validation before downloading the patched template.
+                  Your original uploaded file is never overwritten.
+                </p>
+              </div>
+              {proposal && (
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-primary cg-btn-sm"
+                  disabled={isValidating}
+                  onClick={() => void handleValidateFix()}
+                >
+                  {isValidating ? 'Re-scanning fix...' : 'Validate Fix'}
+                </button>
+              )}
+            </div>
+
+            {isRemediating && (
+              <div className="cg-loading-card" style={{ marginTop: '1rem' }} role="status">
+                <span className="cg-spinner" aria-hidden="true" />
+                <div>
+                  <strong>Generating minimal remediation patch...</strong>
+                  <p className="cg-muted-text">
+                    Secrets are masked before sending to the LLM.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {remediationError && (
+              <div className="cg-alert cg-alert-error" role="alert">
+                <strong>Remediation error:</strong> {remediationError}
+              </div>
+            )}
+
+            {proposal && (
+              <div className="cg-remediation-body">
+                <div className="cg-remediation-summary">
+                  <div className="cg-detail-heading">Summary &amp; Deployment Risks</div>
+                  <p className="cg-explanation-text">{proposal.summary}</p>
+                </div>
+
+                <div>
+                  <div className="cg-detail-heading">Unified Diff (Secrets Masked)</div>
+                  <pre className="cg-diff-box" aria-label="Unified diff">
+                    {(proposal.diff || 'No diff changes.').split('\n').map((line, idx) => {
+                      let cls = 'cg-diff-line'
+                      if (line.startsWith('+++') || line.startsWith('---')) {
+                        cls += ' cg-diff-meta'
+                      } else if (line.startsWith('@@')) {
+                        cls += ' cg-diff-hunk'
+                      } else if (line.startsWith('+')) {
+                        cls += ' cg-diff-add'
+                      } else if (line.startsWith('-')) {
+                        cls += ' cg-diff-del'
+                      }
+                      return (
+                        <div key={idx} className={cls}>
+                          {line || ' '}
+                        </div>
+                      )
+                    })}
+                  </pre>
+                </div>
+
+                {validation && (
+                  <div className="cg-validation-box" aria-label="Validation results">
+                    <div className="cg-detail-heading">Validation Results</div>
+                    <div className="cg-val-checks">
+                      <span
+                        className={`cg-status-badge ${
+                          validation.valid_syntax ? 'cg-status-ok' : 'cg-status-failed'
+                        }`}
+                      >
+                        Syntax &amp; cfn-lint: {validation.valid_syntax ? 'Pass' : 'Fail'}
+                      </span>
+                      <span
+                        className={`cg-status-badge ${
+                          validation.resources_preserved ? 'cg-status-ok' : 'cg-status-failed'
+                        }`}
+                      >
+                        Resources Preserved: {validation.resources_preserved ? 'Yes' : 'No'}
+                      </span>
+                      <span
+                        className={`cg-status-badge ${
+                          validation.new_findings_count === 0 ? 'cg-status-ok' : 'cg-status-failed'
+                        }`}
+                      >
+                        New Security Findings: {validation.new_findings_count}
+                      </span>
+                    </div>
+
+                    <ul className="cg-val-list">
+                      {validation.results.map((res) => {
+                        const orig = findings.find((f) => f.id === res.finding_id)
+                        const badgeClass =
+                          res.status === 'resolved'
+                            ? 'cg-val-resolved'
+                            : res.status === 'needs_manual_review'
+                              ? 'cg-val-review'
+                              : 'cg-val-unresolved'
+                        const badgeLabel =
+                          res.status === 'resolved'
+                            ? 'Resolved'
+                            : res.status === 'needs_manual_review'
+                              ? 'Needs manual review'
+                              : 'Unresolved'
+                        return (
+                          <li key={res.finding_id} className="cg-val-item">
+                            <span className={`cg-verify-pill ${badgeClass}`}>{badgeLabel}</span>
+                            <strong>{orig ? getDisplayTitle(orig) : res.finding_id}</strong>
+                            <span className="cg-muted-text"> — {res.reason}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="cg-download-bar">
+                  {!validation ? (
+                    <p className="cg-muted-text">
+                      Run <strong>Validate Fix</strong> before downloading the patched template.
+                    </p>
+                  ) : (
+                    <>
+                      <label className="cg-approval-label">
+                        <input
+                          type="checkbox"
+                          className="cg-checkbox"
+                          checked={approvedDownload}
+                          onChange={(e) => setApprovedDownload(e.target.checked)}
+                        />
+                        <span>
+                          I have reviewed the diff and understand that a passing re-scan does not
+                          guarantee identical runtime behavior.
+                        </span>
+                      </label>
+                      {validation.results.some((r) => r.status !== 'resolved') && (
+                        <p className="cg-approval-warning" role="alert">
+                          Warning: One or more selected findings are still unresolved or need manual
+                          review.
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        className="cg-btn cg-btn-primary"
+                        disabled={!approvedDownload}
+                        onClick={handleDownloadPatchedTemplate}
+                      >
+                        Download Patched Template
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             )}
           </section>

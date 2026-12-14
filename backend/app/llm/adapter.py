@@ -2,20 +2,25 @@
 
 Reads LLM_PROVIDER, LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, and
 LLM_TIMEOUT_SECONDS from environment variables. Never logs or prints API keys.
+Retries transient Gemini HTTP 503 responses twice with short backoff, supports
+per-call max_output_tokens, and rejects truncated outputs (MAX_TOKENS / length).
 """
 
 from __future__ import annotations
 
 import os
+import time
 from abc import ABC, abstractmethod
 
 import httpx
 
 DEFAULT_LLM_TIMEOUT_SECONDS = 60.0
+DEFAULT_MAX_OUTPUT_TOKENS = 2048
+GEMINI_503_RETRY_DELAYS = (1.5, 3.0)
 
 
 class LLMError(RuntimeError):
-    """Raised when the hosted LLM call fails, times out, or rejects credentials/model."""
+    """Raised when the hosted LLM call fails, times out, truncates, or rejects credentials/model."""
 
     def __init__(self, message: str, env_hint: str | None = None) -> None:
         super().__init__(message)
@@ -25,7 +30,12 @@ class LLMError(RuntimeError):
 
 class LLMAdapter(ABC):
     @abstractmethod
-    def generate_json(self, system_prompt: str, user_prompt: str) -> str:
+    def generate_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    ) -> str:
         """Send one structured JSON completion request and return raw JSON text."""
 
 
@@ -66,7 +76,12 @@ class HostedLLMAdapter(LLMAdapter):
         p = self.provider.lower()
         return "gemini" in p or "google" in p
 
-    def generate_json(self, system_prompt: str, user_prompt: str) -> str:
+    def generate_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    ) -> str:
         if not self.api_key:
             raise LLMError(
                 "LLM_API_KEY is not configured.",
@@ -79,18 +94,17 @@ class HostedLLMAdapter(LLMAdapter):
             )
 
         if self._is_gemini():
-            return self._call_gemini(system_prompt, user_prompt)
-        return self._call_openai_compatible(system_prompt, user_prompt)
+            return self._call_gemini(system_prompt, user_prompt, max_output_tokens)
+        return self._call_openai_compatible(system_prompt, user_prompt, max_output_tokens)
 
-    def _call_gemini(self, system_prompt: str, user_prompt: str) -> str:
+    def _call_gemini(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_output_tokens: int,
+    ) -> str:
         base = self.base_url.rstrip("/") or "https://generativelanguage.googleapis.com/v1beta"
         url = f"{base}/models/{self.model}:generateContent"
-        gen_config: dict[str, object] = {
-            "temperature": 0.1,
-            "maxOutputTokens": 2048,
-            "responseMimeType": "application/json",
-        }
-
         payload = {
             "systemInstruction": {
                 "parts": [{"text": system_prompt}],
@@ -101,26 +115,38 @@ class HostedLLMAdapter(LLMAdapter):
                     "parts": [{"text": user_prompt}],
                 }
             ],
-            "generationConfig": gen_config,
+            "generationConfig": {
+                "temperature": 0.1,
+                "maxOutputTokens": max_output_tokens,
+                "responseMimeType": "application/json",
+            },
         }
 
-        try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(
-                    url,
-                    headers={
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": self.api_key,
-                    },
-                    json=payload,
-                )
-        except httpx.TimeoutException as exc:
-            raise LLMError(
-                f"LLM request timed out after {self.timeout_seconds:.0f}s."
-            ) from exc
-        except httpx.HTTPError as exc:
-            raise LLMError(f"LLM network error: {type(exc).__name__}") from exc
+        resp: httpx.Response | None = None
+        for attempt in range(len(GEMINI_503_RETRY_DELAYS) + 1):
+            try:
+                with httpx.Client(timeout=self.timeout_seconds) as client:
+                    resp = client.post(
+                        url,
+                        headers={
+                            "Content-Type": "application/json",
+                            "x-goog-api-key": self.api_key,
+                        },
+                        json=payload,
+                    )
+            except httpx.TimeoutException as exc:
+                raise LLMError(
+                    f"LLM request timed out after {self.timeout_seconds:.0f}s."
+                ) from exc
+            except httpx.HTTPError as exc:
+                raise LLMError(f"LLM network error: {type(exc).__name__}") from exc
 
+            if resp.status_code == 503 and attempt < len(GEMINI_503_RETRY_DELAYS):
+                time.sleep(GEMINI_503_RETRY_DELAYS[attempt])
+                continue
+            break
+
+        assert resp is not None
         if resp.status_code in (401, 403):
             raise LLMError(
                 f"Gemini API rejected credentials (HTTP {resp.status_code}). Check LLM_API_KEY.",
@@ -138,18 +164,29 @@ class HostedLLMAdapter(LLMAdapter):
         candidates = data.get("candidates") or []
         if not candidates:
             raise LLMError("Gemini API returned no candidates.")
+        finish_reason = str(candidates[0].get("finishReason") or "").upper()
+        if finish_reason == "MAX_TOKENS":
+            raise LLMError(
+                "Gemini output was truncated (MAX_TOKENS). Please select fewer findings or retry."
+            )
         parts = candidates[0].get("content", {}).get("parts") or []
         text = "".join(str(p.get("text", "")) for p in parts).strip()
         if not text:
             raise LLMError("Gemini API returned empty text.")
         return text
 
-    def _call_openai_compatible(self, system_prompt: str, user_prompt: str) -> str:
+    def _call_openai_compatible(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_output_tokens: int,
+    ) -> str:
         base = self.base_url.rstrip("/") or "https://api.openai.com/v1"
         url = f"{base}/chat/completions"
         payload = {
             "model": self.model,
             "temperature": 0.1,
+            "max_tokens": max_output_tokens,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -191,6 +228,11 @@ class HostedLLMAdapter(LLMAdapter):
         choices = data.get("choices") or []
         if not choices:
             raise LLMError("LLM API returned no choices.")
+        finish_reason = str(choices[0].get("finish_reason") or "").lower()
+        if finish_reason == "length":
+            raise LLMError(
+                "LLM output was truncated (length limit reached). Please select fewer findings or retry."
+            )
         content = str(choices[0].get("message", {}).get("content") or "").strip()
         if not content:
             raise LLMError("LLM API returned empty content.")

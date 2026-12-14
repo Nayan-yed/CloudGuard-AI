@@ -26,7 +26,12 @@ class FakeLLMAdapter(LLMAdapter):
         self.responses = list(responses)
         self.calls: list[tuple[str, str]] = []
 
-    def generate_json(self, system_prompt: str, user_prompt: str) -> str:
+    def generate_json(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        max_output_tokens: int = 2048,
+    ) -> str:
         self.calls.append((system_prompt, user_prompt))
         idx = min(len(self.calls) - 1, len(self.responses) - 1)
         return self.responses[idx]

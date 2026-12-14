@@ -52,6 +52,13 @@ _SAFE_VALUE_PREFIXES = (
 
 _SAFE_LITERALS = {"true", "false", "null", "none", "~", "{}", "[]", ""}
 
+_PLACEHOLDER_RE = re.compile(r"<REDACTED_SECRET_\d+>")
+_DYNAMIC_REF_RE = re.compile(r"\{\{resolve:(?:secretsmanager|ssm-secure):[^}]+\}\}")
+
+
+class SecretRestorationError(ValueError):
+    """Raised when masked secret placeholders cannot be safely restored."""
+
 
 @dataclass
 class MaskResult:
@@ -244,3 +251,50 @@ def mask_template_and_findings(template: str, findings: list[Finding]) -> MaskRe
         masked_findings=masked_findings,
         secret_map=reg.secret_map,
     )
+
+
+def restore_secrets(
+    proposed_template: str,
+    secret_map: dict[str, str],
+    fixing_hardcoded_secret: bool = False,
+) -> str:
+    """Restore masked secret placeholders locally after LLM remediation.
+
+    - If fixing_hardcoded_secret is True: the proposed template must use a
+      CloudFormation dynamic reference ({{resolve:secretsmanager:...}} or
+      {{resolve:ssm-secure:...}}) and must NOT restore any hard-coded secret.
+    - If fixing_hardcoded_secret is False: every placeholder in secret_map must
+      still be present verbatim; missing or altered placeholders fail safely.
+    - Always rejects any leftover or unknown <REDACTED_SECRET_N> tokens.
+    """
+    if fixing_hardcoded_secret:
+        if not _DYNAMIC_REF_RE.search(proposed_template):
+            raise SecretRestorationError(
+                "Hard-coded secret remediation must use a CloudFormation dynamic reference "
+                "({{resolve:secretsmanager:...}} or {{resolve:ssm-secure:...}}) instead of a plaintext value."
+            )
+        remaining = _PLACEHOLDER_RE.findall(proposed_template)
+        if remaining:
+            raise SecretRestorationError(
+                f"Proposed template still contains masked secret placeholder(s) ({', '.join(sorted(set(remaining)))}) "
+                "instead of replacing them with a dynamic reference."
+            )
+        return proposed_template
+
+    restored = proposed_template
+    missing = [token for token in secret_map if token not in restored]
+    if missing:
+        raise SecretRestorationError(
+            f"Proposed template dropped or altered masked placeholder(s): {', '.join(missing)}."
+        )
+
+    for token, original in secret_map.items():
+        restored = restored.replace(token, original)
+
+    stray = _PLACEHOLDER_RE.findall(restored)
+    if stray:
+        raise SecretRestorationError(
+            f"Proposed template contains unknown secret placeholder(s): {', '.join(sorted(set(stray)))}."
+        )
+
+    return restored
