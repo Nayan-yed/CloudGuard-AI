@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "rule_statement": "A finding matches a target if and only if (1) finding.resource_id == target.resource_id AND (2) it matches at least one accepted rule_id, accepted category, or pre-defined problem keyword phrase in its title/explanation/category. Unmatched LLM findings (including any on clean templates) are NOT auto-counted as correct or false alarms; they are written to evaluation/review.md for manual review.",
+  "targets": {
+    "s3_public_access": {
+      "sample": "samples/vuln_public_s3.yaml",
+      "resource_id": "AppAssetsBucket",
+      "accepted_categories": [
+        "s3_public_access",
+        "public_s3_bucket",
+        "s3_public_read",
+        "s3_access_control",
+        "s3_block_public_access"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_20",
+        "CKV_AWS_53",
+        "CKV_AWS_54",
+        "CKV_AWS_55",
+        "CKV_AWS_56",
+        "CKV_AWS_57"
+      ],
+      "problem_keywords": [
+        "public read",
+        "public access",
+        "block public",
+        "publicread"
+      ]
+    },
+    "ebs_encryption": {
+      "sample": "samples/vuln_unencrypted_ebs.yaml",
+      "resource_id": "AppDataVolume",
+      "accepted_categories": [
+        "ebs_encryption",
+        "unencrypted_ebs",
+        "unencrypted_volume",
+        "encryption_at_rest"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_3",
+        "CKV_AWS_189"
+      ],
+      "problem_keywords": [
+        "encrypt",
+        "ebs"
+      ]
+    },
+    "rds_public_access": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "resource_id": "AppDatabase",
+      "accepted_categories": [
+        "rds_public_access",
+        "public_rds",
+        "rds_publicly_accessible",
+        "network_exposure"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_17"
+      ],
+      "problem_keywords": [
+        "publicly accessible",
+        "publiclyaccessible",
+        "public access"
+      ]
+    },
+    "rds_encryption": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "resource_id": "AppDatabase",
+      "accepted_categories": [
+        "rds_encryption",
+        "unencrypted_rds",
+        "rds_storage_encryption",
+        "encryption_at_rest"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "problem_keywords": [
+        "storageencrypted",
+        "storage encryption",
+        "not encrypted",
+        "unencrypted"
+      ]
+    },
+    "iam_wildcard": {
+      "sample": "samples/vuln_wildcard_iam.yaml",
+      "resource_id": "AppWorkerRole",
+      "accepted_categories": [
+        "iam_wildcard",
+        "iam_overly_permissive",
+        "iam_least_privilege",
+        "iam_admin_privileges"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_62",
+        "CKV_AWS_63",
+        "CKV_AWS_107",
+        "CKV_AWS_108",
+        "CKV_AWS_109",
+        "CKV_AWS_110",
+        "CKV_AWS_111"
+      ],
+      "problem_keywords": [
+        "wildcard",
+        "full administrative",
+        "action: '*'",
+        "overly permissive"
+      ]
+    },
+    "network_open_ssh": {
+      "sample": "samples/vuln_open_ssh.yaml",
+      "resource_id": "AppHostSecurityGroup",
+      "accepted_categories": [
+        "network_open_ssh",
+        "open_ssh",
+        "security_group_open_ssh",
+        "unrestricted_ssh",
+        "network_exposure"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_24"
+      ],
+      "problem_keywords": [
+        "ssh",
+        "port 22",
+        "0.0.0.0/0"
+      ]
+    },
+    "hardcoded_secret": {
+      "sample": "samples/vuln_hardcoded_password.yaml",
+      "resource_id": "AnalyticsDatabase",
+      "accepted_categories": [
+        "hardcoded_secret",
+        "hardcoded_password",
+        "hardcoded_credentials",
+        "plaintext_secret",
+        "secret_management"
+      ],
+      "accepted_rule_ids": [
+        "W2501"
+      ],
+      "problem_keywords": [
+        "hard-coded",
+        "hardcoded",
+        "masteruserpassword",
+        "plaintext password",
+        "dynamic reference"
+      ]
+    },
+    "iam_privilege_escalation": {
+      "sample": "samples/vuln_iam_passrole_privesc.yaml",
+      "resource_id": "AutomationWorkerRole",
+      "accepted_categories": [
+        "iam_privilege_escalation",
+        "iam_wildcard",
+        "iam_passrole",
+        "iam_overly_permissive",
+        "iam_least_privilege"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_110",
+        "CKV_AWS_111",
+        "CKV_AWS_109"
+      ],
+      "problem_keywords": [
+        "passrole",
+        "privilege escalation",
+        "runinstances"
+      ]
+    },
+    "iam_public_trust_policy": {
+      "sample": "samples/vuln_iam_public_trust_policy.yaml",
+      "resource_id": "ExternalAuditRole",
+      "accepted_categories": [
+        "iam_public_trust_policy",
+        "iam_trust_policy",
+        "iam_wildcard_principal",
+        "iam_overly_permissive",
+        "iam_assume_role"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_60",
+        "CKV_AWS_61"
+      ],
+      "problem_keywords": [
+        "trust policy",
+        "assumerole",
+        "principal",
+        "any aws account"
+      ]
+    },
+    "network_open_database": {
+      "sample": "samples/vuln_sg_db_port_open.yaml",
+      "resource_id": "DatabaseSecurityGroup",
+      "accepted_categories": [
+        "network_open_database",
+        "open_database_port",
+        "open_postgres",
+        "security_group_open_ingress",
+        "network_exposure"
+      ],
+      "accepted_rule_ids": [
+        "CKV_AWS_23",
+        "CKV_AWS_25",
+        "CKV_AWS_260",
+        "CKV_AWS_277"
+      ],
+      "problem_keywords": [
+        "5432",
+        "postgresql",
+        "postgres",
+        "database port"
+      ]
+    }
+  }
+}

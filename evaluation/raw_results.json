@@ -1,0 +1,2283 @@
+{
+  "llm_model": "gemini-3.5-flash-lite",
+  "runs": {
+    "samples/clean_s3_private.yaml::scanner_only": {
+      "sample": "samples/clean_s3_private.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 27.735,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "cc3fbc22-2225-4019-a51a-813645008f26",
+          "scan_id": "ce4aa631-c915-48bd-936a-fb4587479185",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_18",
+          "rule_ids": [
+            "CKV_AWS_18"
+          ],
+          "category": "s3_logging",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has access logging enabled",
+          "severity": "LOW",
+          "resource_id": "AccessLogsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 10,
+          "evidence": "Properties/LoggingConfiguration",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:37:19.101926+00:00"
+    },
+    "samples/clean_s3_private.yaml::llm_only": {
+      "sample": "samples/clean_s3_private.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 5.384,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:37:24.492284+00:00"
+    },
+    "samples/clean_s3_private.yaml::llm_rag": {
+      "sample": "samples/clean_s3_private.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 8.928,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:37:37.432392+00:00"
+    },
+    "samples/clean_s3_private.yaml::hybrid": {
+      "sample": "samples/clean_s3_private.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 11.706,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "41f9417b-6117-450c-9bdc-831de6eb5186",
+          "scan_id": "7224253b-45c7-4a02-bda2-904b77e5f514",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_18",
+          "rule_ids": [
+            "CKV_AWS_18"
+          ],
+          "category": "s3_logging",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has access logging enabled",
+          "severity": "LOW",
+          "resource_id": "AccessLogsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 10,
+          "evidence": "Properties/LoggingConfiguration",
+          "explanation": "Amazon S3 server access logging records detailed request logs for a bucket to support security posture analysis and operational auditing. To resolve this finding, configure a LoggingConfiguration on the AccessLogsBucket to send logs to a dedicated audit storage bucket.",
+          "references": [
+            {
+              "source_id": "aws-s3-server-access-logging",
+              "title": "Logging requests with server access logging",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:37:53.148923+00:00"
+    },
+    "samples/clean_sg_iam.yaml::scanner_only": {
+      "sample": "samples/clean_sg_iam.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 10.784,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:38:03.950147+00:00"
+    },
+    "samples/clean_sg_iam.yaml::llm_only": {
+      "sample": "samples/clean_sg_iam.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 1.489,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:38:09.449710+00:00"
+    },
+    "samples/clean_sg_iam.yaml::llm_rag": {
+      "sample": "samples/clean_sg_iam.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 3.551,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:38:17.016393+00:00"
+    },
+    "samples/clean_sg_iam.yaml::hybrid": {
+      "sample": "samples/clean_sg_iam.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 16.808,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:38:37.834094+00:00"
+    },
+    "samples/vuln_public_s3.yaml::scanner_only": {
+      "sample": "samples/vuln_public_s3.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 9.788,
+      "notices": [],
+      "finding_count": 4,
+      "findings": [
+        {
+          "id": "848159ef-1252-4f0d-a987-cfdbf8781d1f",
+          "scan_id": "18d11f4d-fdfb-4f93-b264-8f307182a033",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_53",
+          "rule_ids": [
+            "CKV_AWS_53",
+            "CKV_AWS_54",
+            "CKV_AWS_55",
+            "CKV_AWS_20",
+            "CKV_AWS_56"
+          ],
+          "category": "s3_public_access",
+          "finding_kind": "security",
+          "title": "Ensure S3 bucket has block public ACLs enabled",
+          "severity": "HIGH",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/PublicAccessBlockConfiguration/BlockPublicAcls; Properties/PublicAccessBlockConfiguration/BlockPublicPolicy; Properties/PublicAccessBlockConfiguration/IgnorePublicAcls; Properties/AccessControl; Properties/PublicAccessBlockConfiguration/RestrictPublicBuckets",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "68a17806-114d-41eb-8136-c3dd8ddbd1f0",
+          "scan_id": "18d11f4d-fdfb-4f93-b264-8f307182a033",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_18",
+          "rule_ids": [
+            "CKV_AWS_18"
+          ],
+          "category": "s3_logging",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has access logging enabled",
+          "severity": "LOW",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/LoggingConfiguration",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "34b3a502-4dc1-4e80-b17c-2a8ba93b56d0",
+          "scan_id": "18d11f4d-fdfb-4f93-b264-8f307182a033",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_21",
+          "rule_ids": [
+            "CKV_AWS_21"
+          ],
+          "category": "s3_versioning",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has versioning enabled",
+          "severity": "LOW",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/VersioningConfiguration/Status",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "482287ae-afcd-47c6-a76b-a4ef99b3a159",
+          "scan_id": "18d11f4d-fdfb-4f93-b264-8f307182a033",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "E3045",
+          "rule_ids": [
+            "E3045",
+            "W3045"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "A bucket with 'AccessControl' set should also have at least one 'OwnershipControl' configured",
+          "severity": "UNRATED",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 7,
+          "evidence": "Resources/AppAssetsBucket/Properties; Resources/AppAssetsBucket/Properties/AccessControl",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:38:47.634066+00:00"
+    },
+    "samples/vuln_public_s3.yaml::llm_only": {
+      "sample": "samples/vuln_public_s3.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 2.424,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "c3f2c04d-8206-419e-876e-572e2dd0dbc4",
+          "scan_id": "af8284d0-d5ad-409a-b945-a16ac724ae50",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "excessive_permissions",
+          "finding_kind": "security",
+          "title": "S3 Bucket Public Access Enabled",
+          "severity": "HIGH",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 6,
+          "evidence": "AccessControl: PublicRead",
+          "explanation": "The S3 bucket is configured with 'PublicRead' access control and public access block configuration disabled. This exposes stored static assets to the public internet, potentially leading to unauthorized data exposure. Fix this by removing 'AccessControl: PublicRead' and setting all PublicAccessBlockConfiguration properties to true.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:38:54.065794+00:00"
+    },
+    "samples/vuln_public_s3.yaml::llm_rag": {
+      "sample": "samples/vuln_public_s3.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 12.555,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "333fa73f-c754-4876-9206-3ef716e8bfec",
+          "scan_id": "5cc3c15a-a60a-4b6f-a676-72dcd98e87ae",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_and_access_control",
+          "finding_kind": "security",
+          "title": "S3 Bucket Public Access Enabled",
+          "severity": "HIGH",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 6,
+          "evidence": "AccessControl: PublicRead",
+          "explanation": "The S3 bucket is configured with public read access and public access blocking is disabled, which may expose sensitive static application assets to unauthorized users on the internet. To secure the bucket, remove the PublicRead access control and enable all settings under PublicAccessBlockConfiguration.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:39:10.630332+00:00"
+    },
+    "samples/vuln_public_s3.yaml::hybrid": {
+      "sample": "samples/vuln_public_s3.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 29.529,
+      "notices": [],
+      "finding_count": 4,
+      "findings": [
+        {
+          "id": "d43c6477-50d3-4ec5-a84f-08b88216eb8c",
+          "scan_id": "f252ebe3-d8c8-4f35-ad77-a36ac0fb605d",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_53",
+          "rule_ids": [
+            "CKV_AWS_53",
+            "CKV_AWS_54",
+            "CKV_AWS_55",
+            "CKV_AWS_20",
+            "CKV_AWS_56"
+          ],
+          "category": "s3_public_access",
+          "finding_kind": "security",
+          "title": "Ensure S3 bucket has block public ACLs enabled",
+          "severity": "HIGH",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/PublicAccessBlockConfiguration/BlockPublicAcls; Properties/PublicAccessBlockConfiguration/BlockPublicPolicy; Properties/PublicAccessBlockConfiguration/IgnorePublicAcls; Properties/AccessControl; Properties/PublicAccessBlockConfiguration/RestrictPublicBuckets",
+          "explanation": "Amazon S3 Block Public Access provides four independent controls that can override bucket policies or ACLs to prevent unintended public exposure. AWS recommends turning on all four Block Public Access settings (`BlockPublicAcls`, `IgnorePublicAcls`, `BlockPublicPolicy`, and `RestrictPublicBuckets`) to secure buckets and protect objects.",
+          "references": [
+            {
+              "source_id": "aws-s3-block-public-access",
+              "title": "Blocking public access to your Amazon S3 storage",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "a2b11711-74c6-4027-968b-ef5c2f8a8fd2",
+          "scan_id": "f252ebe3-d8c8-4f35-ad77-a36ac0fb605d",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_18",
+          "rule_ids": [
+            "CKV_AWS_18"
+          ],
+          "category": "s3_logging",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has access logging enabled",
+          "severity": "LOW",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/LoggingConfiguration",
+          "explanation": "Amazon S3 server access logging records detailed request logs for a bucket to support security posture analysis and operational auditing. S3 delivers access log records to an Amazon S3 general purpose bucket in the same AWS Region and account.",
+          "references": [
+            {
+              "source_id": "aws-s3-server-access-logging",
+              "title": "Logging requests with server access logging",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "9ea8b495-b20d-4b98-8fec-25aa942f0a4f",
+          "scan_id": "f252ebe3-d8c8-4f35-ad77-a36ac0fb605d",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_21",
+          "rule_ids": [
+            "CKV_AWS_21"
+          ],
+          "category": "s3_versioning",
+          "finding_kind": "security",
+          "title": "Ensure the S3 bucket has versioning enabled",
+          "severity": "LOW",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 5,
+          "evidence": "Properties/VersioningConfiguration/Status",
+          "explanation": "Amazon S3 Versioning retains multiple variants of an object within the same bucket so teams can preserve, retrieve, and restore prior object versions after accidental deletion, overwrites, or application errors. Versioning is disabled by default on new buckets and must be explicitly enabled.",
+          "references": [
+            {
+              "source_id": "aws-s3-versioning",
+              "title": "Retaining multiple versions of objects with S3 Versioning",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "fd01699e-cd13-4d76-9846-fb1d72739ba6",
+          "scan_id": "f252ebe3-d8c8-4f35-ad77-a36ac0fb605d",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "E3045",
+          "rule_ids": [
+            "E3045",
+            "W3045"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "A bucket with 'AccessControl' set should also have at least one 'OwnershipControl' configured",
+          "severity": "UNRATED",
+          "resource_id": "AppAssetsBucket",
+          "resource_type": "AWS::S3::Bucket",
+          "line": 7,
+          "evidence": "Resources/AppAssetsBucket/Properties; Resources/AppAssetsBucket/Properties/AccessControl",
+          "explanation": "A bucket with an AccessControl property set should also have appropriate ownership controls configured to ensure proper management of object ownership and ACLs.",
+          "references": [
+            {
+              "source_id": "aws-s3-block-public-access",
+              "title": "Blocking public access to your Amazon S3 storage",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:39:44.166062+00:00"
+    },
+    "samples/vuln_unencrypted_ebs.yaml::scanner_only": {
+      "sample": "samples/vuln_unencrypted_ebs.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 7.234,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "20ee4d21-b390-454a-bc01-beaaa327a4dc",
+          "scan_id": "427e2a0c-c332-4857-8f35-2621524bac70",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_3",
+          "rule_ids": [
+            "CKV_AWS_3"
+          ],
+          "category": "ebs_encryption",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in the EBS is securely encrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDataVolume",
+          "resource_type": "AWS::EC2::Volume",
+          "line": 10,
+          "evidence": "Properties/Encrypted",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:39:51.421145+00:00"
+    },
+    "samples/vuln_unencrypted_ebs.yaml::llm_only": {
+      "sample": "samples/vuln_unencrypted_ebs.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 2.678,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "a553b7f7-bd1e-4002-827f-044de876a9b3",
+          "scan_id": "68616852-dc93-4629-9ce2-9302da526bfd",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "encryption",
+          "finding_kind": "security",
+          "title": "EBS Volume is Unencrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDataVolume",
+          "resource_type": "AWS::EC2::Volume",
+          "line": 15,
+          "evidence": "Encrypted: false",
+          "explanation": "Amazon EBS volumes should be encrypted to protect data at rest against unauthorized access. To fix this security issue, set the Encrypted property to true.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:39:58.105791+00:00"
+    },
+    "samples/vuln_unencrypted_ebs.yaml::llm_rag": {
+      "sample": "samples/vuln_unencrypted_ebs.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 4.214,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "4b5b6a3c-f9ce-48cb-8ddb-f24863bb40b8",
+          "scan_id": "ee977264-5bc8-4604-8575-f9d388cf8543",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "encryption_at_rest",
+          "finding_kind": "security",
+          "title": "EBS Volume Not Encrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDataVolume",
+          "resource_type": "AWS::EC2::Volume",
+          "line": 15,
+          "evidence": "Encrypted: false",
+          "explanation": "Amazon EBS encryption protects data at rest on EBS volumes and snapshots using AWS KMS symmetric keys. Leaving the volume unencrypted exposes sensitive application data stored on the block storage device. To remediate this issue, set the Encrypted property to true.",
+          "references": [
+            {
+              "source_id": "aws-ebs-encryption",
+              "title": "Amazon EBS encryption",
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:40:06.330602+00:00"
+    },
+    "samples/vuln_unencrypted_ebs.yaml::hybrid": {
+      "sample": "samples/vuln_unencrypted_ebs.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 14.853,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "3d9a4bdc-00fa-48af-a401-49c73f52a882",
+          "scan_id": "a57557c1-dbab-441b-99e3-12fe17b35bb3",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_3",
+          "rule_ids": [
+            "CKV_AWS_3"
+          ],
+          "category": "ebs_encryption",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in the EBS is securely encrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDataVolume",
+          "resource_type": "AWS::EC2::Volume",
+          "line": 10,
+          "evidence": "Properties/Encrypted",
+          "explanation": "Amazon EBS encryption protects both data at rest on EBS volumes and snapshots and data in transit between EC2 instances and their attached EBS storage using AWS KMS symmetric keys. Leaving the volume unencrypted leaves sensitive application data vulnerable to unauthorized access. To remediate this issue, set the Encrypted property to true on the AWS::EC2::Volume resource.",
+          "references": [
+            {
+              "source_id": "aws-ebs-encryption",
+              "title": "Amazon EBS encryption",
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:40:25.195201+00:00"
+    },
+    "samples/vuln_rds_unencrypted_public.yaml::scanner_only": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 15.312,
+      "notices": [],
+      "finding_count": 7,
+      "findings": [
+        {
+          "id": "f332fe69-b5d4-4792-a4c7-50b19e332012",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_17",
+          "rule_ids": [
+            "CKV_AWS_17"
+          ],
+          "category": "rds_public_access",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in RDS is not publicly accessible",
+          "severity": "CRITICAL",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/PubliclyAccessible",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "61e123e0-1ce7-4617-856b-5b247386e992",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_16",
+          "rule_ids": [
+            "CKV_AWS_16"
+          ],
+          "category": "rds_encryption",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in the RDS is securely encrypted at rest",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/StorageEncrypted",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "ec0b1716-b6ed-43f1-afa2-20d06a2a60d4",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W1011",
+          "rule_ids": [
+            "W1011"
+          ],
+          "category": "secret_management",
+          "finding_kind": "security",
+          "title": "Use dynamic references over parameters for secrets",
+          "severity": "MEDIUM",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 22,
+          "evidence": "Resources/AppDatabase/Properties/MasterUserPassword",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "3757f24f-8328-45a2-a3a2-792576a458b8",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_157",
+          "rule_ids": [
+            "CKV_AWS_157"
+          ],
+          "category": "rds_high_availability",
+          "finding_kind": "security",
+          "title": "Ensure that RDS instances have Multi-AZ enabled",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/MultiAZ",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "ea081e43-a0ae-4c1a-a2a3-9ac688be06af",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_161",
+          "rule_ids": [
+            "CKV_AWS_161"
+          ],
+          "category": "rds_iam_auth",
+          "finding_kind": "security",
+          "title": "Ensure RDS database has IAM authentication enabled",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/EnableIAMDatabaseAuthentication",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "47b14ec7-20d6-4427-9489-83e798a12349",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_118",
+          "rule_ids": [
+            "CKV_AWS_118"
+          ],
+          "category": "rds_monitoring",
+          "finding_kind": "security",
+          "title": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/MonitoringInterval",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "c4aa2fdb-7759-477f-88ec-257dc1ce18e5",
+          "scan_id": "b5264578-28eb-4568-877f-9ef4db796ad4",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W3691",
+          "rule_ids": [
+            "W3691"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "Engine version '16.3' for engine 'postgres' is deprecated and cannot be used to create new RDS DB instances",
+          "severity": "UNRATED",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 15,
+          "evidence": "Resources/AppDatabase/Properties",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:40:40.532271+00:00"
+    },
+    "samples/vuln_rds_unencrypted_public.yaml::llm_only": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 7.53,
+      "notices": [],
+      "finding_count": 2,
+      "findings": [
+        {
+          "id": "87b69c79-d4d1-4ca4-9e86-6885dce90aa0",
+          "scan_id": "26bcc3dc-609e-494a-aa02-62b57c008a11",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_security",
+          "finding_kind": "security",
+          "title": "RDS Database is Publicly Accessible",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 23,
+          "evidence": "PubliclyAccessible: true",
+          "explanation": "Making an RDS database instance publicly accessible exposes the database port directly to the internet, increasing the attack surface and risk of unauthorized access. Set PubliclyAccessible to false to ensure the database is only reachable from within a private subnet or internal network.",
+          "references": [],
+          "confidence": "medium"
+        },
+        {
+          "id": "5256d965-4abe-49e7-94e9-163f92e9dac4",
+          "scan_id": "26bcc3dc-609e-494a-aa02-62b57c008a11",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "encryption",
+          "finding_kind": "security",
+          "title": "RDS Database Storage is Not Encrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 24,
+          "evidence": "StorageEncrypted: false",
+          "explanation": "Unencrypted database storage leaves sensitive data at rest vulnerable to unauthorized access if underlying storage volumes are compromised. Enable storage encryption by setting StorageEncrypted to true using an appropriate AWS KMS key.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:40:52.071247+00:00"
+    },
+    "samples/vuln_rds_unencrypted_public.yaml::llm_rag": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 4.714,
+      "notices": [],
+      "finding_count": 2,
+      "findings": [
+        {
+          "id": "203773af-118d-499b-9996-75ad08879944",
+          "scan_id": "42424b2b-4af5-4321-b408-eeafc3a76624",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_exposure",
+          "finding_kind": "security",
+          "title": "RDS Database Instance is Publicly Accessible",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 23,
+          "evidence": "PubliclyAccessible: true",
+          "explanation": "Amazon RDS DB instances should be placed in private subnets without internet exposure to hide the database from the public internet while allowing controlled access from application tiers inside the VPC.",
+          "references": [
+            {
+              "source_id": "aws-rds-vpc-public-access",
+              "title": "Working with a DB instance in a VPC",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "id": "3e503e45-e3f0-4b07-8dc8-5df8d1926cf1",
+          "scan_id": "42424b2b-4af5-4321-b408-eeafc3a76624",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "encryption_at_rest",
+          "finding_kind": "security",
+          "title": "RDS Database Storage is Not Encrypted",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 24,
+          "evidence": "StorageEncrypted: false",
+          "explanation": "Amazon RDS encryption protects data at rest using AES-256 on the database host, covering underlying DB instance storage, logs, automated backups, read replicas, and snapshots. Set StorageEncrypted to true to ensure data at rest is encrypted.",
+          "references": [
+            {
+              "source_id": "aws-rds-encryption",
+              "title": "Encrypting Amazon RDS resources",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:41:00.800439+00:00"
+    },
+    "samples/vuln_rds_unencrypted_public.yaml::hybrid": {
+      "sample": "samples/vuln_rds_unencrypted_public.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 32.096,
+      "notices": [],
+      "finding_count": 7,
+      "findings": [
+        {
+          "id": "c358a141-2b72-44f8-89c4-6b9363a6294b",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_17",
+          "rule_ids": [
+            "CKV_AWS_17"
+          ],
+          "category": "rds_public_access",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in RDS is not publicly accessible",
+          "severity": "CRITICAL",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/PubliclyAccessible",
+          "explanation": "Placing an RDS instance in a public subnet exposes it directly to the public internet. Amazon RDS DB instances should be placed in private subnets without internet exposure while allowing controlled access from application tiers inside the VPC.",
+          "references": [
+            {
+              "source_id": "aws-rds-vpc-public-access",
+              "title": "Working with a DB instance in a VPC",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "06b68a4b-1d70-4a6e-86f2-8fb369ab2dd3",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_16",
+          "rule_ids": [
+            "CKV_AWS_16"
+          ],
+          "category": "rds_encryption",
+          "finding_kind": "security",
+          "title": "Ensure all data stored in the RDS is securely encrypted at rest",
+          "severity": "HIGH",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/StorageEncrypted",
+          "explanation": "Unencrypted RDS storage exposes underlying data at rest to potential security risks. Amazon RDS encryption protects data using AES-256 on the database host, covering underlying DB instance storage, logs, automated backups, and snapshots.",
+          "references": [
+            {
+              "source_id": "aws-rds-encryption",
+              "title": "Encrypting Amazon RDS resources",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "e274920a-0f7d-44f5-a6b9-7e3b49d48e90",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W1011",
+          "rule_ids": [
+            "W1011"
+          ],
+          "category": "secret_management",
+          "finding_kind": "security",
+          "title": "Use dynamic references over parameters for secrets",
+          "severity": "MEDIUM",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 22,
+          "evidence": "Resources/AppDatabase/Properties/MasterUserPassword",
+          "explanation": "Using plain parameters for database credentials stores sensitive data insecurely in templates and parameters. CloudFormation dynamic references decouple sensitive values by retrieving them at stack time from external services like AWS Secrets Manager.",
+          "references": [
+            {
+              "source_id": "aws-cfn-dynamic-references",
+              "title": "Get values stored in other services using dynamic references",
+              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
+            },
+            {
+              "source_id": "aws-rds-security-best-practices",
+              "title": "Security best practices for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.Security.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "1e566f04-0241-43f8-861e-18f67a8aa55c",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_157",
+          "rule_ids": [
+            "CKV_AWS_157"
+          ],
+          "category": "rds_high_availability",
+          "finding_kind": "security",
+          "title": "Ensure that RDS instances have Multi-AZ enabled",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/MultiAZ",
+          "explanation": "Single-AZ database instances lack standby replica capacity for automatic failover. Amazon RDS Multi-AZ deployments provision standby database capacity in separate Availability Zones to improve availability and resilience.",
+          "references": [
+            {
+              "source_id": "aws-rds-multi-az",
+              "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "15517dfd-cb79-44e4-b01e-cc2782ff5e07",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_161",
+          "rule_ids": [
+            "CKV_AWS_161"
+          ],
+          "category": "rds_iam_auth",
+          "finding_kind": "security",
+          "title": "Ensure RDS database has IAM authentication enabled",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/EnableIAMDatabaseAuthentication",
+          "explanation": "Relying strictly on static master passwords increases credential leakage risks. IAM database authentication lets PostgreSQL clients authenticate using short-lived AWS Signature Version 4 authentication tokens instead of static passwords.",
+          "references": [
+            {
+              "source_id": "aws-rds-iam-auth",
+              "title": "IAM database authentication for MariaDB, MySQL, and PostgreSQL",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "fd44001c-4de5-42ab-9a70-9b8b9b4eab53",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_118",
+          "rule_ids": [
+            "CKV_AWS_118"
+          ],
+          "category": "rds_monitoring",
+          "finding_kind": "security",
+          "title": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+          "severity": "LOW",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "Properties/MonitoringInterval",
+          "explanation": "Without enhanced monitoring, visibility into operating system metrics and process-level details is limited. Amazon RDS Enhanced Monitoring provides real-time operating system metrics and process visibility to help diagnose performance issues.",
+          "references": [
+            {
+              "source_id": "aws-rds-enhanced-monitoring",
+              "title": "Monitoring OS metrics with Enhanced Monitoring",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "e988b13b-5583-494e-a3c7-40c55091aac8",
+          "scan_id": "994a6384-47cc-497c-b634-b4b092805a9b",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W3691",
+          "rule_ids": [
+            "W3691"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "Engine version '16.3' for engine 'postgres' is deprecated and cannot be used to create new RDS DB instances",
+          "severity": "UNRATED",
+          "resource_id": "AppDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 15,
+          "evidence": "Resources/AppDatabase/Properties",
+          "explanation": "Using a deprecated database engine version prevents successful creation or maintenance of new RDS DB instances. Update the engine version property to a currently supported PostgreSQL release.",
+          "references": [
+            {
+              "source_id": "aws-rds-security-best-practices",
+              "title": "Security best practices for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.Security.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:41:36.914876+00:00"
+    },
+    "samples/vuln_wildcard_iam.yaml::scanner_only": {
+      "sample": "samples/vuln_wildcard_iam.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 15.976,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "2ce01e4c-03d7-45bb-9c3f-ea1c2a16ac55",
+          "scan_id": "8561d06a-beca-4cd5-a3f6-ebef38f5a762",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_62",
+          "rule_ids": [
+            "CKV_AWS_62",
+            "CKV_AWS_107",
+            "CKV_AWS_108",
+            "CKV_AWS_109",
+            "CKV_AWS_110",
+            "CKV_AWS_63",
+            "CKV_AWS_111"
+          ],
+          "category": "iam_wildcard",
+          "finding_kind": "security",
+          "title": "Ensure no IAM policies that allow full \"*-*\" administrative privileges are not created",
+          "severity": "CRITICAL",
+          "resource_id": "AppWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/Policies/[0]/PolicyDocument; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/Policies/0/PolicyDocument; Properties/PolicyDocument/Statement/[0]/Action",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:41:52.935820+00:00"
+    },
+    "samples/vuln_wildcard_iam.yaml::llm_only": {
+      "sample": "samples/vuln_wildcard_iam.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 7.29,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "9635f22c-7321-4e22-88b5-422da6f1b8e9",
+          "scan_id": "d63c5986-001b-45ec-8732-6a5f1363d5bd",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_privilege_escalation",
+          "finding_kind": "security",
+          "title": "IAM policy uses wildcard action and resource",
+          "severity": "CRITICAL",
+          "resource_id": "AppWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 1,
+          "evidence": "Action: '*'\n                Resource: '*'",
+          "explanation": "The IAM policy grants full administrative access across all services and resources by using wildcards ('*') for both Action and Resource. This violates the principle of least privilege and significantly increases the blast radius if the role is compromised. Restrict the policy to only the specific actions and resources required by the application worker.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:42:04.241944+00:00"
+    },
+    "samples/vuln_wildcard_iam.yaml::llm_rag": {
+      "sample": "samples/vuln_wildcard_iam.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 5.541,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "980b0528-fa00-4c5c-ba87-b87bf0805a48",
+          "scan_id": "b00b8b40-08ef-4fa9-b0da-8abf36ae0b27",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "excessive_permissions",
+          "finding_kind": "security",
+          "title": "IAM policy uses administrative wildcard permissions",
+          "severity": "CRITICAL",
+          "resource_id": "AppWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 15,
+          "evidence": "Action: '*'\n              Resource: '*'",
+          "explanation": "Granting full administrative privileges with Action '*' and Resource '*' violates the principle of least privilege, allowing any action across all AWS services. You should scope the policy down to grant only the specific actions and resources required by the application worker.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:42:13.804713+00:00"
+    },
+    "samples/vuln_wildcard_iam.yaml::hybrid": {
+      "sample": "samples/vuln_wildcard_iam.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 18.832,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "ba96bee2-eb4a-4426-8307-5e8d5e3ff482",
+          "scan_id": "0c824db4-e27c-4060-9a3d-f527c6244034",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_62",
+          "rule_ids": [
+            "CKV_AWS_62",
+            "CKV_AWS_107",
+            "CKV_AWS_108",
+            "CKV_AWS_109",
+            "CKV_AWS_110",
+            "CKV_AWS_63",
+            "CKV_AWS_111"
+          ],
+          "category": "iam_wildcard",
+          "finding_kind": "security",
+          "title": "Ensure no IAM policies that allow full \"*-*\" administrative privileges are not created",
+          "severity": "CRITICAL",
+          "resource_id": "AppWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/Policies/[0]/PolicyDocument; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/PolicyDocument/Statement/[0]/Action; Properties/Policies/0/PolicyDocument; Properties/PolicyDocument/Statement/[0]/Action",
+          "explanation": "The IAM policy grants full administrative privileges ('*') across all resources, violating security best practices. To resolve this, apply the principle of least privilege by granting only the specific actions and resources required for the application worker.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:42:36.663826+00:00"
+    },
+    "samples/vuln_open_ssh.yaml::scanner_only": {
+      "sample": "samples/vuln_open_ssh.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 19.27,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "25b69c3d-486f-4abd-8810-cbd2de63157d",
+          "scan_id": "3a46d7a0-ccb5-453f-9f37-293913472a83",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_24",
+          "rule_ids": [
+            "CKV_AWS_24"
+          ],
+          "category": "network_open_ssh",
+          "finding_kind": "security",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+          "severity": "CRITICAL",
+          "resource_id": "AppHostSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 9,
+          "evidence": "Properties/SecurityGroupIngress",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:42:55.965476+00:00"
+    },
+    "samples/vuln_open_ssh.yaml::llm_only": {
+      "sample": "samples/vuln_open_ssh.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 2.068,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "2c045fb3-c88d-481d-81b6-21ce294588c0",
+          "scan_id": "9d33f1aa-04f0-4b62-979e-6682239315b3",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_security",
+          "finding_kind": "security",
+          "title": "Unrestricted SSH Access",
+          "severity": "HIGH",
+          "resource_id": "AppHostSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 15,
+          "evidence": "CidrIp: 0.0.0.0/0",
+          "explanation": "Allowing ingress SSH access (port 22) from all IP addresses (0.0.0.0/0) exposes the application host to brute-force attacks and unauthorized access from the public internet. Restrict the CIDR block to a trusted corporate network or specific IP ranges.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:43:02.050745+00:00"
+    },
+    "samples/vuln_open_ssh.yaml::llm_rag": {
+      "sample": "samples/vuln_open_ssh.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 5.788,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:43:11.851353+00:00"
+    },
+    "samples/vuln_open_ssh.yaml::hybrid": {
+      "sample": "samples/vuln_open_ssh.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 23.022,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "eea586ec-88b9-41da-b8ea-7c6d914c7ad4",
+          "scan_id": "6ee8938d-30f9-42bf-87bd-df6a2734d0cb",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_24",
+          "rule_ids": [
+            "CKV_AWS_24"
+          ],
+          "category": "network_open_ssh",
+          "finding_kind": "security",
+          "title": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+          "severity": "CRITICAL",
+          "resource_id": "AppHostSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 9,
+          "evidence": "Properties/SecurityGroupIngress",
+          "explanation": "Allowing ingress from 0.0.0.0/0 on port 22 exposes the SSH service to the public internet, increasing the risk of unauthorized access and brute-force attacks. To secure the resource, restrict the inbound CIDR block to specific trusted source ranges or secure administrative access using AWS Systems Manager Session Manager.",
+          "references": [
+            {
+              "source_id": "aws-ec2-security-groups",
+              "title": "Control traffic to your AWS resources using security groups",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+            },
+            {
+              "source_id": "aws-ec2-sg-rules",
+              "title": "Security group rules",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:43:38.889193+00:00"
+    },
+    "samples/vuln_hardcoded_password.yaml::scanner_only": {
+      "sample": "samples/vuln_hardcoded_password.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 14.892,
+      "notices": [],
+      "finding_count": 5,
+      "findings": [
+        {
+          "id": "3b4a3481-908d-4ee0-a190-0e683dec9ee7",
+          "scan_id": "037d06ff-c3ac-4aca-bcb2-92f368a5d3de",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W2501",
+          "rule_ids": [
+            "W2501"
+          ],
+          "category": "hardcoded_secret",
+          "finding_kind": "security",
+          "title": "Password shouldn't be hardcoded for Resources/AnalyticsDatabase/Properties/MasterUserPassword",
+          "severity": "CRITICAL",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 14,
+          "evidence": "Resources/AnalyticsDatabase/Properties/MasterUserPassword",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "88f34621-0e5a-47ff-9dbe-a88bb06a6b44",
+          "scan_id": "037d06ff-c3ac-4aca-bcb2-92f368a5d3de",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_157",
+          "rule_ids": [
+            "CKV_AWS_157"
+          ],
+          "category": "rds_high_availability",
+          "finding_kind": "security",
+          "title": "Ensure that RDS instances have Multi-AZ enabled",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/MultiAZ",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "0801ed70-1419-4915-bf27-df8ef84bc134",
+          "scan_id": "037d06ff-c3ac-4aca-bcb2-92f368a5d3de",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_161",
+          "rule_ids": [
+            "CKV_AWS_161"
+          ],
+          "category": "rds_iam_auth",
+          "finding_kind": "security",
+          "title": "Ensure RDS database has IAM authentication enabled",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/EnableIAMDatabaseAuthentication",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "ae2fa1d5-d0ea-4974-af88-5d86693f6337",
+          "scan_id": "037d06ff-c3ac-4aca-bcb2-92f368a5d3de",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_118",
+          "rule_ids": [
+            "CKV_AWS_118"
+          ],
+          "category": "rds_monitoring",
+          "finding_kind": "security",
+          "title": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/MonitoringInterval",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        },
+        {
+          "id": "e4725186-7726-4a82-8f11-f29310f88be0",
+          "scan_id": "037d06ff-c3ac-4aca-bcb2-92f368a5d3de",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W3691",
+          "rule_ids": [
+            "W3691"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "Engine version '16.3' for engine 'postgres' is deprecated and cannot be used to create new RDS DB instances",
+          "severity": "UNRATED",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 7,
+          "evidence": "Resources/AnalyticsDatabase/Properties",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:43:53.805152+00:00"
+    },
+    "samples/vuln_hardcoded_password.yaml::llm_only": {
+      "sample": "samples/vuln_hardcoded_password.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 2.111,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "63b03172-f1cf-4083-8005-3a68cdfb8a5d",
+          "scan_id": "dfaaed05-bf5f-4482-a4be-16bbf26c4dfb",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "hardcoded_secret",
+          "finding_kind": "security",
+          "title": "Hardcoded Master User Password in CloudFormation",
+          "severity": "HIGH",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 13,
+          "evidence": "MasterUserPassword: <REDACTED_SECRET_1>",
+          "explanation": "Hardcoding database passwords directly in CloudFormation templates exposes sensitive credentials in plain text to anyone with read access to the template. Instead, use AWS Secrets Manager or dynamic parameters to manage and retrieve database credentials securely.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:43:59.925775+00:00"
+    },
+    "samples/vuln_hardcoded_password.yaml::llm_rag": {
+      "sample": "samples/vuln_hardcoded_password.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 3.714,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "3dbec006-17e2-4c04-a8d8-16189b37dfbf",
+          "scan_id": "c84e8877-4367-4c2d-81ed-d81518b14a0a",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "hardcoded_credentials",
+          "finding_kind": "security",
+          "title": "Master user password defined as static plaintext or hardcoded value",
+          "severity": "HIGH",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 15,
+          "evidence": "MasterUserPassword: <REDACTED_SECRET_1>",
+          "explanation": "Storing master user passwords as static plaintext in infrastructure templates exposes sensitive data to anyone with read access to the CloudFormation template. AWS recommends storing master user passwords in AWS Secrets Manager with automatic rotation enabled and referencing them dynamically.",
+          "references": [
+            {
+              "source_id": "aws-rds-security-best-practices",
+              "title": "Security best practices for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.Security.html"
+            },
+            {
+              "source_id": "aws-cfn-dynamic-references",
+              "title": "Get values stored in other services using dynamic references",
+              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:44:07.650441+00:00"
+    },
+    "samples/vuln_hardcoded_password.yaml::hybrid": {
+      "sample": "samples/vuln_hardcoded_password.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 17.852,
+      "notices": [],
+      "finding_count": 5,
+      "findings": [
+        {
+          "id": "a8e59e54-ae26-470b-b191-f92966a77ecd",
+          "scan_id": "07a4e220-0c43-4cba-b96a-655c95b2bfd0",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W2501",
+          "rule_ids": [
+            "W2501"
+          ],
+          "category": "hardcoded_secret",
+          "finding_kind": "security",
+          "title": "Password shouldn't be hardcoded for Resources/AnalyticsDatabase/Properties/MasterUserPassword",
+          "severity": "CRITICAL",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 14,
+          "evidence": "Resources/AnalyticsDatabase/Properties/MasterUserPassword",
+          "explanation": "Hardcoding master user passwords in templates exposes sensitive credentials and violates security best practices. AWS recommends storing database passwords securely in AWS Secrets Manager and referencing them dynamically.",
+          "references": [
+            {
+              "source_id": "aws-rds-security-best-practices",
+              "title": "Security best practices for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.Security.html"
+            },
+            {
+              "source_id": "aws-cfn-dynamic-references",
+              "title": "Get values stored in other services using dynamic references",
+              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "63a9942a-4532-49fe-a54c-6d0a8ff7e071",
+          "scan_id": "07a4e220-0c43-4cba-b96a-655c95b2bfd0",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_157",
+          "rule_ids": [
+            "CKV_AWS_157"
+          ],
+          "category": "rds_high_availability",
+          "finding_kind": "security",
+          "title": "Ensure that RDS instances have Multi-AZ enabled",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/MultiAZ",
+          "explanation": "Deploying Amazon RDS instances without Multi-AZ enabled lacks automatic standby provisioning for failover. Enabling Multi-AZ deployments provisions standby capacity in separate Availability Zones to improve availability and resilience.",
+          "references": [
+            {
+              "source_id": "aws-rds-multi-az",
+              "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "3fe37232-994b-48ac-a95f-d4caf6626077",
+          "scan_id": "07a4e220-0c43-4cba-b96a-655c95b2bfd0",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_161",
+          "rule_ids": [
+            "CKV_AWS_161"
+          ],
+          "category": "rds_iam_auth",
+          "finding_kind": "security",
+          "title": "Ensure RDS database has IAM authentication enabled",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/EnableIAMDatabaseAuthentication",
+          "explanation": "IAM database authentication is not enabled, requiring connections to rely solely on static passwords. Enabling IAM database authentication allows clients to use short-lived AWS Signature Version 4 authentication tokens instead of static database passwords.",
+          "references": [
+            {
+              "source_id": "aws-rds-iam-auth",
+              "title": "IAM database authentication for MariaDB, MySQL, and PostgreSQL",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "6e393f6a-2a7d-406c-83ad-b7bd8bcbfbc0",
+          "scan_id": "07a4e220-0c43-4cba-b96a-655c95b2bfd0",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_118",
+          "rule_ids": [
+            "CKV_AWS_118"
+          ],
+          "category": "rds_monitoring",
+          "finding_kind": "security",
+          "title": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+          "severity": "LOW",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 5,
+          "evidence": "Properties/MonitoringInterval",
+          "explanation": "Enhanced Monitoring is disabled, which limits visibility into real-time operating system metrics and process-level activity. Enabling Enhanced Monitoring delivers comprehensive OS metrics to Amazon CloudWatch Logs for deep performance and security analysis.",
+          "references": [
+            {
+              "source_id": "aws-rds-enhanced-monitoring",
+              "title": "Monitoring OS metrics with Enhanced Monitoring",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "id": "3828a6c9-9397-4e5d-8802-6665a42bc46e",
+          "scan_id": "07a4e220-0c43-4cba-b96a-655c95b2bfd0",
+          "sources": [
+            "cfn-lint"
+          ],
+          "confirmed": true,
+          "rule_id": "W3691",
+          "rule_ids": [
+            "W3691"
+          ],
+          "category": "cfn_correctness",
+          "finding_kind": "correctness",
+          "title": "Engine version '16.3' for engine 'postgres' is deprecated and cannot be used to create new RDS DB instances",
+          "severity": "UNRATED",
+          "resource_id": "AnalyticsDatabase",
+          "resource_type": "AWS::RDS::DBInstance",
+          "line": 7,
+          "evidence": "Resources/AnalyticsDatabase/Properties",
+          "explanation": "The specified engine version '16.3' for postgres is deprecated and cannot be used to create new RDS DB instances. Update the EngineVersion property to a currently supported version.",
+          "references": [
+            {
+              "source_id": "aws-rds-security-best-practices",
+              "title": "Security best practices for Amazon RDS",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.Security.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:44:29.515252+00:00"
+    },
+    "samples/vuln_iam_passrole_privesc.yaml::scanner_only": {
+      "sample": "samples/vuln_iam_passrole_privesc.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 10.679,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "f890742e-d0fc-4eb2-90e7-110262a32517",
+          "scan_id": "629f40c8-b76d-42ba-b8b9-a406458804ea",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_109",
+          "rule_ids": [
+            "CKV_AWS_109",
+            "CKV_AWS_110",
+            "CKV_AWS_111"
+          ],
+          "category": "iam_wildcard",
+          "finding_kind": "security",
+          "title": "Ensure IAM policies does not allow permissions management without constraints",
+          "severity": "CRITICAL",
+          "resource_id": "AutomationWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/PolicyDocument/Statement/[0]/Action/[0]/; Properties/PolicyDocument/Statement/[0]/Action/[0]/, Properties/PolicyDocument/Statement/[0]/Action/[1]/; Properties/PolicyDocument/Statement/[0]/Action/[1]/",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:44:40.209374+00:00"
+    },
+    "samples/vuln_iam_passrole_privesc.yaml::llm_only": {
+      "sample": "samples/vuln_iam_passrole_privesc.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 2.737,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "3ece525b-fee3-48ad-ab8e-ff01ce88809d",
+          "scan_id": "9f6977a5-0bce-4177-978d-91df8cab0c37",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_privilege_escalation",
+          "finding_kind": "security",
+          "title": "Overly Permissive IAM Policy with Wildcard Resources",
+          "severity": "HIGH",
+          "resource_id": "AutomationWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 1,
+          "evidence": "Resource: '*'",
+          "explanation": "The IAM policy grants 'iam:PassRole' and 'ec2:RunInstances' permissions on all resources ('*'). This allows the automation worker to pass any IAM role to newly created EC2 instances, potentially leading to privilege escalation by launching instances with highly privileged roles. To remediate, scope down the 'Resource' field to specific role ARNs and instance profiles instead of using a wildcard.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:44:46.962691+00:00"
+    },
+    "samples/vuln_iam_passrole_privesc.yaml::llm_rag": {
+      "sample": "samples/vuln_iam_passrole_privesc.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 4.612,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "e26256f5-40ad-48d0-8c49-cbd1d8e5a568",
+          "scan_id": "0e218d1b-a247-49b8-aaa4-182811b2d851",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_least_privilege",
+          "finding_kind": "security",
+          "title": "Overly Permissive Wildcard Resource in IAM Inline Policy",
+          "severity": "HIGH",
+          "resource_id": "AutomationWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 15,
+          "evidence": "Resource: '*'",
+          "explanation": "The inline policy grants broad wildcard permissions across all resources for actions including iam:PassRole and ec2:RunInstances. Applying least-privilege permissions by scoping access to specific resources prevents unintended privilege escalation and aligns with AWS security best practices.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:44:55.592304+00:00"
+    },
+    "samples/vuln_iam_passrole_privesc.yaml::hybrid": {
+      "sample": "samples/vuln_iam_passrole_privesc.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 30.06,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "9c3ebb84-d369-409b-a164-2d1e4610c82b",
+          "scan_id": "d0a758d7-07e8-467a-a517-6103ede6931e",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_109",
+          "rule_ids": [
+            "CKV_AWS_109",
+            "CKV_AWS_110",
+            "CKV_AWS_111"
+          ],
+          "category": "iam_wildcard",
+          "finding_kind": "security",
+          "title": "Ensure IAM policies does not allow permissions management without constraints",
+          "severity": "CRITICAL",
+          "resource_id": "AutomationWorkerRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/PolicyDocument/Statement/[0]/Action/[0]/; Properties/PolicyDocument/Statement/[0]/Action/[0]/, Properties/PolicyDocument/Statement/[0]/Action/[1]/; Properties/PolicyDocument/Statement/[0]/Action/[1]/",
+          "explanation": "AWS Identity and Access Management (IAM) security best practices emphasize applying least-privilege permissions by granting only the specific actions and resources needed rather than using broad wildcard permissions. The current inline policy grants `iam:PassRole` and `ec2:RunInstances` with a resource scope of `*`, which allows the role to launch any instance and pass any role to EC2. To fix this, restrict the actions to specific resource ARNs and limit the scope to known roles and instances.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:45:29.665668+00:00"
+    },
+    "samples/vuln_iam_public_trust_policy.yaml::scanner_only": {
+      "sample": "samples/vuln_iam_public_trust_policy.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 14.202,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "e6e926ee-9363-4f8d-a814-67a58c46f88c",
+          "scan_id": "17262633-740d-4de4-b37d-b2042ff355d5",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_60",
+          "rule_ids": [
+            "CKV_AWS_60"
+          ],
+          "category": "unmapped_ckv_aws_60",
+          "finding_kind": "security",
+          "title": "Ensure IAM role allows only specific services or principals to assume it",
+          "severity": "UNRATED",
+          "resource_id": "ExternalAuditRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/AssumeRolePolicyDocument/Statement/[0]/Principal/AWS",
+          "explanation": null,
+          "references": [],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:45:43.892281+00:00"
+    },
+    "samples/vuln_iam_public_trust_policy.yaml::llm_only": {
+      "sample": "samples/vuln_iam_public_trust_policy.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 3.001,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "236d1ed7-691a-4a59-850c-86d62613e781",
+          "scan_id": "0145e2e2-6a68-4894-a902-b11d37168f44",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_privilege_escalation",
+          "finding_kind": "security",
+          "title": "Overly Permissive AssumeRole Principal",
+          "severity": "CRITICAL",
+          "resource_id": "ExternalAuditRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 9,
+          "evidence": "Principal:\n  AWS: '*'",
+          "explanation": "The trust policy allows any AWS principal to assume this role, which exposes the account to unauthorized access. Restrict the Principal to a trusted AWS account ID, specific IAM user, or role rather than a wildcard.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:45:50.912877+00:00"
+    },
+    "samples/vuln_iam_public_trust_policy.yaml::llm_rag": {
+      "sample": "samples/vuln_iam_public_trust_policy.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 5.959,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "53393193-8697-450c-b445-87445f2a9c50",
+          "scan_id": "00baa9ac-a2f8-4a09-ab67-91b532b4fef6",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "iam_privilege_escalation",
+          "finding_kind": "security",
+          "title": "Overly Permissive IAM Role Trust Policy",
+          "severity": "CRITICAL",
+          "resource_id": "ExternalAuditRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 8,
+          "evidence": "Principal:\n              AWS: '*'",
+          "explanation": "The trust policy allows any AWS principal to assume the role by using a wildcard ('*'). This introduces severe cross-account exposure risks. Restrict the principal to trusted AWS accounts, specific IAM roles, or apply external ID conditions.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:46:00.890177+00:00"
+    },
+    "samples/vuln_iam_public_trust_policy.yaml::hybrid": {
+      "sample": "samples/vuln_iam_public_trust_policy.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 24.432,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "151f54fe-4cc6-4041-a321-8143e9144b99",
+          "scan_id": "2c58129d-499e-4178-a64a-936a6dabeb6c",
+          "sources": [
+            "checkov"
+          ],
+          "confirmed": true,
+          "rule_id": "CKV_AWS_60",
+          "rule_ids": [
+            "CKV_AWS_60"
+          ],
+          "category": "unmapped_ckv_aws_60",
+          "finding_kind": "security",
+          "title": "Ensure IAM role allows only specific services or principals to assume it",
+          "severity": "UNRATED",
+          "resource_id": "ExternalAuditRole",
+          "resource_type": "AWS::IAM::Role",
+          "line": 5,
+          "evidence": "Properties/AssumeRolePolicyDocument/Statement/[0]/Principal/AWS",
+          "explanation": "The IAM role trust policy allows any AWS principal to assume the role using a wildcard ('*'), which grants overly permissive cross-account access and violates AWS security best practices. To remediate this issue, restrict the trust policy principal to specific trusted AWS accounts, services, or users rather than using a wildcard.",
+          "references": [
+            {
+              "source_id": "aws-iam-least-privilege",
+              "title": "Security best practices in IAM",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "timestamp": "2026-12-14T17:46:29.340205+00:00"
+    },
+    "samples/vuln_sg_db_port_open.yaml::scanner_only": {
+      "sample": "samples/vuln_sg_db_port_open.yaml",
+      "mode": "scanner_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": null,
+      "elapsed_seconds": 14.481,
+      "notices": [],
+      "finding_count": 0,
+      "findings": [],
+      "timestamp": "2026-12-14T17:46:43.834814+00:00"
+    },
+    "samples/vuln_sg_db_port_open.yaml::llm_only": {
+      "sample": "samples/vuln_sg_db_port_open.yaml",
+      "mode": "llm_only",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 5.733,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "dec47d0b-2b4f-40ba-a31f-858b10ca3e1a",
+          "scan_id": "9f320ba9-314d-41b1-bc6a-961a47449e8a",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_security",
+          "finding_kind": "security",
+          "title": "Database Security Group allows unrestricted ingress from the internet",
+          "severity": "CRITICAL",
+          "resource_id": "DatabaseSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 15,
+          "evidence": "CidrIp: 0.0.0.0/0",
+          "explanation": "The security group allows inbound access on port 5432 (PostgreSQL) from any IP address (0.0.0.0/0), exposing the database directly to potential attackers on the internet. To fix this, restrict the CidrIp to a specific trusted IP range, or reference another internal security group instead of using an open CIDR block.",
+          "references": [],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:46:53.587251+00:00"
+    },
+    "samples/vuln_sg_db_port_open.yaml::llm_rag": {
+      "sample": "samples/vuln_sg_db_port_open.yaml",
+      "mode": "llm_rag",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 22.244,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "315d65ab-3e07-49b9-9518-4d2aba37461d",
+          "scan_id": "22d309d4-c0d4-415f-97da-38771c65f5a4",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_security",
+          "finding_kind": "security",
+          "title": "Unrestricted Ingress Access to Database Port from Internet",
+          "severity": "HIGH",
+          "resource_id": "DatabaseSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 15,
+          "evidence": "CidrIp: 0.0.0.0/0",
+          "explanation": "The security group allows inbound traffic on port 5432 from anywhere on the internet (0.0.0.0/0). Security group rules should authorize only specific trusted sources or destinations rather than broad unrestricted ingress to prevent unauthorized access to database instances.",
+          "references": [
+            {
+              "source_id": "aws-ec2-security-groups",
+              "title": "Control traffic to your AWS resources using security groups",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+            },
+            {
+              "source_id": "aws-ec2-sg-rules",
+              "title": "Security group rules",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:47:19.848654+00:00"
+    },
+    "samples/vuln_sg_db_port_open.yaml::hybrid": {
+      "sample": "samples/vuln_sg_db_port_open.yaml",
+      "mode": "hybrid",
+      "status": "completed",
+      "failure_reason": null,
+      "llm_model": "gemini-3.5-flash-lite",
+      "elapsed_seconds": 36.693,
+      "notices": [],
+      "finding_count": 1,
+      "findings": [
+        {
+          "id": "0e6c4995-25de-48e6-a126-fd76da1b89b2",
+          "scan_id": "86642bb5-85f6-4c39-a6c2-68aaeec9fdfb",
+          "sources": [
+            "llm"
+          ],
+          "confirmed": false,
+          "rule_id": "LLM_REVIEW",
+          "rule_ids": [
+            "LLM_REVIEW"
+          ],
+          "category": "network_security",
+          "finding_kind": "security",
+          "title": "PostgreSQL Database Port Open to the Internet",
+          "severity": "HIGH",
+          "resource_id": "DatabaseSecurityGroup",
+          "resource_type": "AWS::EC2::SecurityGroup",
+          "line": 15,
+          "evidence": "CidrIp: 0.0.0.0/0",
+          "explanation": "The security group ingress rule permits unrestricted inbound traffic on TCP port 5432 from anywhere on the internet (0.0.0.0/0). Security group rules should authorize only specific trusted sources or destinations rather than broad unrestricted ingress to prevent unauthorized access.",
+          "references": [
+            {
+              "source_id": "aws-ec2-security-groups",
+              "title": "Control traffic to your AWS resources using security groups",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+            },
+            {
+              "source_id": "aws-ec2-sg-rules",
+              "title": "Security group rules",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "timestamp": "2026-12-14T17:48:00.562119+00:00"
+    }
+  }
+}

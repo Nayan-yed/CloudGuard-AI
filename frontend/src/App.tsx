@@ -58,6 +58,9 @@ const CATEGORY_TITLES: Record<string, string> = {
   rds_monitoring: 'RDS enhanced monitoring is not enabled',
   rds_high_availability: 'RDS Multi-AZ deployment is not enabled',
   rds_iam_auth: 'RDS IAM database authentication is not enabled',
+  iam_privilege_escalation: 'IAM role allows PassRole privilege escalation',
+  iam_public_trust_policy: 'IAM role trust policy allows public AssumeRole',
+  network_open_database: 'Security group exposes database port 5432 to anywhere',
   cfn_correctness: 'CloudFormation template correctness check',
 }
 
@@ -343,6 +346,26 @@ function App() {
     () => findings.filter((f) => f.finding_kind === 'correctness').length,
     [findings],
   )
+
+  const beforeAfterSeverity = useMemo(() => {
+    if (!scan || !validation) return null
+    const before: Record<Severity, number> = { ...scan.severity_counts }
+    const after: Record<Severity, number> = { ...scan.severity_counts }
+    const resolvedIds = new Set(
+      validation.results.filter((r) => r.status === 'resolved').map((r) => r.finding_id),
+    )
+    for (const f of findings) {
+      if (resolvedIds.has(f.id)) {
+        after[f.severity] = Math.max(0, after[f.severity] - 1)
+      }
+    }
+    for (const nf of validation.new_findings) {
+      after[nf.severity] = (after[nf.severity] || 0) + 1
+    }
+    const beforeTotal = SEVERITIES.reduce((acc, s) => acc + before[s], 0)
+    const afterTotal = SEVERITIES.reduce((acc, s) => acc + after[s], 0)
+    return { before, after, beforeTotal, afterTotal }
+  }, [scan, findings, validation])
 
   return (
     <div className="cg-shell">
@@ -973,6 +996,49 @@ function App() {
                         )
                       })}
                     </ul>
+
+                    {beforeAfterSeverity && (
+                      <div className="cg-before-after" aria-label="Before and after severity summary">
+                        <div className="cg-detail-heading">Before vs. After Severity Summary</div>
+                        <div className="cg-table-wrap">
+                          <table className="cg-table cg-compact-table">
+                            <thead>
+                              <tr>
+                                <th>Stage</th>
+                                {SEVERITIES.map((sev) => (
+                                  <th key={sev}>{sev}</th>
+                                ))}
+                                <th>Total</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>
+                                  <strong>Before</strong>
+                                </td>
+                                {SEVERITIES.map((sev) => (
+                                  <td key={sev}>{beforeAfterSeverity.before[sev]}</td>
+                                ))}
+                                <td>
+                                  <strong>{beforeAfterSeverity.beforeTotal}</strong>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <strong>After</strong>
+                                </td>
+                                {SEVERITIES.map((sev) => (
+                                  <td key={sev}>{beforeAfterSeverity.after[sev]}</td>
+                                ))}
+                                <td>
+                                  <strong>{beforeAfterSeverity.afterTotal}</strong>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
