@@ -113,6 +113,7 @@ Evaluated on **11 CloudFormation templates** (2 clean, 6 original vulnerable, 3 
 - **`hybrid` tied `llm_only` on target detection (`10 / 10`):** `hybrid` did not beat `llm_only` on target recall, and was slower (`23.26s` vs. `3.86s` avg). Both caught `vuln_sg_db_port_open.yaml` (PostgreSQL port `5432` open to `0.0.0.0/0`), which `scanner_only` (`9 / 10`) missed.
 - **Retrieval did not improve detection:** `llm_rag` (`9 / 10`, `7.44s` avg) scored one lower than `llm_only` (`10 / 10`, `3.86s` avg) because `llm_rag` returned `0` findings on `vuln_open_ssh.yaml` in this run. In this architecture, retrieval's observed value is grounding explanations with verified AWS documentation URLs rather than increasing detection count.
 - **What `hybrid` adds over `llm_only`:** While `llm_only` was fastest and tied on target detection, `hybrid` adds deterministic static-scanner confirmation (`Confirmed` badges, preventing non-deterministic LLM misses like `vuln_open_ssh.yaml` in `llm_rag`), 13 extra static best-practice/correctness checks, and verified AWS documentation citations.
+- **Repeatability check (`evaluation/repeatability.md`):** Re-running `samples/vuln_open_ssh.yaml` 3 times each in `llm_only` and `llm_rag` with `gemini-3.5-flash-lite` found the issue 3/3 times in both modes, indicating the earlier `llm_rag` miss was a one-off non-deterministic omission.
 
 ---
 
