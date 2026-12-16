@@ -1,8 +1,10 @@
 # CloudGuard AI
 
-CloudGuard AI is a local-first web application that scans a single AWS CloudFormation template (`.yaml`, `.yml`, or `.json`), detects security misconfigurations using both static scanners and an LLM grounded in official AWS documentation, proposes a minimal remediation patch, re-scans the patch to verify the fix, and exports masked Markdown/JSON reports.
+## About
 
-CloudGuard AI **never deploys to AWS**, **never executes uploaded templates**, and **never overwrites your original uploaded file**.
+**CloudGuard AI: Agentic RAG-Based IaC Vulnerability Detection and Remediation** is a local-first web application that statically analyzes AWS CloudFormation templates (`.yaml`, `.yml`, or `.json`) before deployment. It combines deterministic static scanners (**Checkov** and **cfn-lint**) with Retrieval-Augmented Generation (**FastEmbed `BAAI/bge-small-en-v1.5`** + **Qdrant Cloud** over official AWS documentation) inside a stateful **LangGraph** workflow to detect security misconfigurations, explain each issue with verified AWS documentation links, propose minimal remediation patches, re-scan proposed fixes against four strict validation rules, and export masked Markdown/JSON reports.
+
+CloudGuard AI **never deploys to AWS**, **never executes uploaded templates**, **never sends raw secrets to the LLM**, and **never overwrites your original uploaded file**.
 
 ---
 
