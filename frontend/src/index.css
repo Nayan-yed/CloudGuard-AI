@@ -1,50 +1,56 @@
 :root {
-  /* Surfaces */
-  --bg-canvas: #0b0f17;
-  --bg-surface: #111827;
-  --bg-elevated: #182235;
-  --bg-hover: #1e293b;
-  --bg-code: #0f172a;
+  /* Core Futuristic Surfaces */
+  --bg-canvas: #080d19;
+  --bg-secondary: #0d1424;
+  --bg-surface: #111b2e;
+  --bg-elevated: #16223a;
+  --bg-hover: #1c2b47;
+  --bg-code: #0a1020;
+  --bg-glass: rgba(17, 27, 46, 0.78);
 
-  /* Borders */
-  --border-subtle: #1f2937;
-  --border-strong: #334155;
+  /* Borders & Glows */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 8px 28px -8px rgba(34, 211, 238, 0.22);
+  --glow-blue: 0 12px 36px -14px rgba(59, 130, 246, 0.28);
 
   /* Text */
-  --text-primary: #f1f5f9;
+  --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
 
-  /* Single accent */
-  --accent: #38bdf8;
-  --accent-hover: #0ea5e9;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-border: rgba(56, 189, 248, 0.45);
-  --accent-contrast: #06131f;
+  /* Primary Accents */
+  --accent: #22d3ee;
+  --accent-hover: #06b6d4;
+  --accent-blue: #3b82f6;
+  --accent-purple: #8b5cf6;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --accent-border: rgba(34, 211, 238, 0.4);
+  --accent-contrast: #05131f;
 
-  /* Semantic status & severity */
+  /* Semantic Status & Severity */
   --sev-critical: #f87171;
-  --sev-critical-bg: rgba(239, 68, 68, 0.14);
-  --sev-critical-border: rgba(248, 113, 113, 0.35);
+  --sev-critical-bg: rgba(239, 68, 68, 0.13);
+  --sev-critical-border: rgba(239, 68, 68, 0.38);
 
   --sev-high: #fb923c;
-  --sev-high-bg: rgba(249, 115, 22, 0.14);
-  --sev-high-border: rgba(251, 146, 60, 0.35);
+  --sev-high-bg: rgba(249, 115, 22, 0.13);
+  --sev-high-border: rgba(249, 115, 22, 0.38);
 
-  --sev-medium: #facc15;
-  --sev-medium-bg: rgba(234, 179, 8, 0.14);
-  --sev-medium-border: rgba(250, 204, 21, 0.35);
+  --sev-medium: #fbbf24;
+  --sev-medium-bg: rgba(245, 158, 11, 0.13);
+  --sev-medium-border: rgba(245, 158, 11, 0.38);
 
   --sev-low: #60a5fa;
-  --sev-low-bg: rgba(59, 130, 246, 0.14);
-  --sev-low-border: rgba(96, 165, 250, 0.35);
+  --sev-low-bg: rgba(59, 130, 246, 0.13);
+  --sev-low-border: rgba(59, 130, 246, 0.38);
 
-  --sev-info: #4ade80;
-  --sev-info-bg: rgba(34, 197, 94, 0.14);
-  --sev-info-border: rgba(74, 222, 128, 0.35);
+  --sev-info: #34d399;
+  --sev-info-bg: rgba(16, 185, 129, 0.13);
+  --sev-info-border: rgba(16, 185, 129, 0.38);
 
   --sev-unrated: #cbd5e1;
-  --sev-unrated-bg: rgba(148, 163, 184, 0.14);
+  --sev-unrated-bg: rgba(148, 163, 184, 0.12);
   --sev-unrated-border: rgba(148, 163, 184, 0.3);
 
   /* Spacing */
@@ -56,14 +62,14 @@
   --space-6: 2rem;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   color-scheme: dark;
   font-family: var(--font-sans);
@@ -89,6 +95,10 @@ body {
   padding: 0;
   min-height: 100%;
   background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(59, 130, 246, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 88% 8%, rgba(139, 92, 246, 0.11), transparent 60%);
+  background-attachment: fixed;
   color: var(--text-primary);
 }
 
@@ -100,6 +110,7 @@ body {
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
@@ -114,6 +125,7 @@ select {
 
 a {
   color: var(--accent);
+  transition: color 0.15s ease;
 }
 
 a:hover {
@@ -122,9 +134,9 @@ a:hover {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.85em;
-  padding: 0.12rem 0.4rem;
-  border-radius: var(--radius-sm);
+  font-size: 0.84em;
+  padding: 0.14rem 0.42rem;
+  border-radius: 6px;
   background-color: var(--bg-code);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
@@ -133,4 +145,15 @@ code {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
