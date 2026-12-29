@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type {
   Finding,
   FindingKind,
@@ -10,12 +10,9 @@ import type {
 import { getDisplayTitle, SEVERITIES, SEVERITY_RANK } from '../utils/findings'
 import {
   CheckCircleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
+  ChevronRightIcon,
   DownloadIcon,
-  ExternalLinkIcon,
   SearchIcon,
-  SparklesIcon,
   WrenchIcon,
 } from './Icons'
 
@@ -25,7 +22,7 @@ interface FindingsSectionProps {
   scan: ScanSummary
   findings: Finding[]
   selectedFindingIds: string[]
-  expandedIds: Record<string, boolean>
+  inspectedFindingId: string | null
   severityFilter: Severity | 'ALL'
   kindFilter: FindingKind | 'ALL'
   sourceFilter: FindingSource | 'ALL'
@@ -38,7 +35,7 @@ interface FindingsSectionProps {
   onResetFilters: () => void
   onToggleSelection: (findingId: string) => void
   onToggleSelectAllVisible: (visibleIds: string[]) => void
-  onToggleDetails: (findingId: string) => void
+  onInspectFinding: (finding: Finding) => void
   onProposeFix: () => void
   onExportReport: (format: ReportFormat) => void
 }
@@ -47,7 +44,7 @@ export function FindingsSection({
   scan,
   findings,
   selectedFindingIds,
-  expandedIds,
+  inspectedFindingId,
   severityFilter,
   kindFilter,
   sourceFilter,
@@ -60,7 +57,7 @@ export function FindingsSection({
   onResetFilters,
   onToggleSelection,
   onToggleSelectAllVisible,
-  onToggleDetails,
+  onInspectFinding,
   onProposeFix,
   onExportReport,
 }: FindingsSectionProps) {
@@ -105,7 +102,6 @@ export function FindingsSection({
       if (sortBy === 'resource') {
         return (a.resource_id ?? '').localeCompare(b.resource_id ?? '')
       }
-      // Default: security before correctness, then highest severity
       if (a.finding_kind !== b.finding_kind) {
         return a.finding_kind === 'security' ? -1 : 1
       }
@@ -308,171 +304,92 @@ export function FindingsSection({
               {filteredFindings.map((finding) => {
                 const rules =
                   finding.rule_ids.length > 0 ? finding.rule_ids : [finding.rule_id]
-                const isExpanded = Boolean(expandedIds[finding.id])
                 const isSelected = selectedFindingIds.includes(finding.id)
+                const isInspected = inspectedFindingId === finding.id
                 return (
-                  <Fragment key={finding.id}>
-                    <tr
-                      className={`${isExpanded ? 'cg-row-expanded' : ''} ${
-                        isSelected ? 'cg-row-selected' : ''
-                      }`}
-                    >
-                      <td className="cg-col-check">
-                        <input
-                          type="checkbox"
-                          className="cg-checkbox"
-                          checked={isSelected}
-                          aria-label={`Select ${getDisplayTitle(finding)} for remediation`}
-                          onChange={() => onToggleSelection(finding.id)}
-                        />
-                      </td>
-                      <td>
-                        <span className={`cg-pill cg-pill-${finding.severity.toLowerCase()}`}>
-                          {finding.severity}
-                        </span>
-                      </td>
-                      <td>
+                  <tr
+                    key={finding.id}
+                    className={`${isInspected ? 'cg-row-expanded' : ''} ${
+                      isSelected ? 'cg-row-selected' : ''
+                    }`}
+                  >
+                    <td className="cg-col-check">
+                      <input
+                        type="checkbox"
+                        className="cg-checkbox"
+                        checked={isSelected}
+                        aria-label={`Select ${getDisplayTitle(finding)} for remediation`}
+                        onChange={() => onToggleSelection(finding.id)}
+                      />
+                    </td>
+                    <td>
+                      <span className={`cg-pill cg-pill-${finding.severity.toLowerCase()}`}>
+                        {finding.severity}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={`cg-kind-pill ${
+                          finding.finding_kind === 'security'
+                            ? 'cg-kind-security'
+                            : 'cg-kind-correctness'
+                        }`}
+                      >
+                        {finding.finding_kind === 'security' ? 'Security' : 'Correctness'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="cg-finding-title-btn"
+                        onClick={() => onInspectFinding(finding)}
+                      >
+                        {getDisplayTitle(finding)}
+                      </button>
+                      <div className="cg-finding-sources">
                         <span
-                          className={`cg-kind-pill ${
-                            finding.finding_kind === 'security'
-                              ? 'cg-kind-security'
-                              : 'cg-kind-correctness'
+                          className={`cg-verify-pill ${
+                            finding.confirmed ? 'cg-verify-confirmed' : 'cg-verify-ai'
                           }`}
                         >
-                          {finding.finding_kind === 'security' ? 'Security' : 'Correctness'}
+                          {finding.confirmed ? 'Confirmed' : 'AI-suggested'}
                         </span>
-                      </td>
-                      <td>
-                        <div className="cg-finding-title">{getDisplayTitle(finding)}</div>
-                        <div className="cg-finding-sources">
-                          <span
-                            className={`cg-verify-pill ${
-                              finding.confirmed ? 'cg-verify-confirmed' : 'cg-verify-ai'
-                            }`}
-                          >
-                            {finding.confirmed ? 'Confirmed' : 'AI-suggested'}
-                          </span>
-                          {finding.confidence === 'needs_review' && (
-                            <span className="cg-verify-pill cg-verify-review">Needs review</span>
-                          )}
-                          {finding.sources.map((src) => (
-                            <span key={src} className="cg-source-tag">
-                              {src}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td>
-                        <code>{finding.resource_id ?? '—'}</code>
-                        {finding.resource_type && (
-                          <div className="cg-cell-sub">{finding.resource_type}</div>
+                        {finding.confidence === 'needs_review' && (
+                          <span className="cg-verify-pill cg-verify-review">Needs review</span>
                         )}
-                      </td>
-                      <td>{finding.line ?? '—'}</td>
-                      <td>
-                        <span className="cg-rule-count">
-                          <code>{rules[0]}</code>
-                          {rules.length > 1 && (
-                            <span className="cg-more-rules">+{rules.length - 1}</span>
-                          )}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="cg-details-toggle"
-                          aria-expanded={isExpanded}
-                          onClick={() => onToggleDetails(finding.id)}
-                        >
-                          {isExpanded ? (
-                            <>
-                              Hide details <ChevronUpIcon size={13} />
-                            </>
-                          ) : (
-                            <>
-                              Show details <ChevronDownIcon size={13} />
-                            </>
-                          )}
-                        </button>
-                      </td>
-                    </tr>
-                    {isExpanded && (
-                      <tr className="cg-details-row">
-                        <td colSpan={8}>
-                          <div className="cg-detail-panel">
-                            <div className="cg-detail-primary">
-                              <div className="cg-detail-box">
-                                <div className="cg-detail-heading">
-                                  <SparklesIcon size={13} /> Explanation &amp; Security Context
-                                </div>
-                                {finding.explanation ? (
-                                  <p className="cg-explanation-text">{finding.explanation}</p>
-                                ) : (
-                                  <p className="cg-muted-text">
-                                    No AI explanation available for this finding.
-                                  </p>
-                                )}
-                              </div>
-
-                              {finding.references && finding.references.length > 0 && (
-                                <div className="cg-detail-box">
-                                  <div className="cg-detail-heading">
-                                    Verified AWS Documentation Sources
-                                  </div>
-                                  <ul className="cg-ref-list">
-                                    {finding.references.map((ref) => (
-                                      <li key={ref.source_id}>
-                                        <a
-                                          href={ref.url}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="cg-ref-link"
-                                        >
-                                          {ref.title}
-                                          <ExternalLinkIcon size={12} />
-                                        </a>
-                                        <span className="cg-ref-id">{ref.source_id}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-                            </div>
-
-                            <dl className="cg-details-grid">
-                              <div>
-                                <dt>Scanner message</dt>
-                                <dd>{finding.title}</dd>
-                              </div>
-                              <div>
-                                <dt>Category &amp; Confidence</dt>
-                                <dd>
-                                  <code>{finding.category}</code> &middot;{' '}
-                                  <span className="cg-muted-text">{finding.confidence}</span>
-                                </dd>
-                              </div>
-                              <div>
-                                <dt>All rule IDs ({rules.length})</dt>
-                                <dd className="cg-rule-list">
-                                  {rules.map((r) => (
-                                    <code key={r}>{r}</code>
-                                  ))}
-                                </dd>
-                              </div>
-                              {finding.evidence && (
-                                <div>
-                                  <dt>Evaluated properties / path</dt>
-                                  <dd className="cg-evidence-text">
-                                    <code>{finding.evidence}</code>
-                                  </dd>
-                                </div>
-                              )}
-                            </dl>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
+                        {finding.sources.map((src) => (
+                          <span key={src} className="cg-source-tag">
+                            {src}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td>
+                      <code className="cg-wrap-code">{finding.resource_id ?? '—'}</code>
+                      {finding.resource_type && (
+                        <div className="cg-cell-sub">{finding.resource_type}</div>
+                      )}
+                    </td>
+                    <td>{finding.line ?? '—'}</td>
+                    <td>
+                      <span className="cg-rule-count">
+                        <code>{rules[0]}</code>
+                        {rules.length > 1 && (
+                          <span className="cg-more-rules">+{rules.length - 1}</span>
+                        )}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="cg-details-toggle"
+                        aria-expanded={isInspected}
+                        onClick={() => onInspectFinding(finding)}
+                      >
+                        Show details <ChevronRightIcon size={13} />
+                      </button>
+                    </td>
+                  </tr>
                 )
               })}
             </tbody>

@@ -21,12 +21,15 @@ import {
 interface RemediationWorkspaceProps {
   scan: ScanSummary
   findings: Finding[]
+  selectedFindingIds: string[]
   proposal: RemediationProposal | null
   validation: ValidateRemediationResponse | null
   approvedDownload: boolean
   isRemediating: boolean
   isValidating: boolean
   remediationError: string | null
+  onToggleSelection: (findingId: string) => void
+  onProposeFix: () => void
   onValidateFix: () => void
   onApprovalChange: (approved: boolean) => void
   onDownloadPatched: () => void
@@ -36,12 +39,15 @@ interface RemediationWorkspaceProps {
 export function RemediationWorkspace({
   scan,
   findings,
+  selectedFindingIds,
   proposal,
   validation,
   approvedDownload,
   isRemediating,
   isValidating,
   remediationError,
+  onToggleSelection,
+  onProposeFix,
   onValidateFix,
   onApprovalChange,
   onDownloadPatched,
@@ -69,6 +75,17 @@ export function RemediationWorkspace({
     const afterTotal = SEVERITIES.reduce((acc, s) => acc + after[s], 0)
     return { before, after, beforeTotal, afterTotal }
   }, [scan, findings, validation])
+
+  const diffStats = useMemo(() => {
+    if (!proposal?.diff) return { added: 0, removed: 0 }
+    let added = 0
+    let removed = 0
+    for (const line of proposal.diff.split('\n')) {
+      if (line.startsWith('+') && !line.startsWith('+++')) added += 1
+      else if (line.startsWith('-') && !line.startsWith('---')) removed += 1
+    }
+    return { added, removed }
+  }, [proposal])
 
   const allResolved = Boolean(
     validation &&
@@ -113,22 +130,38 @@ export function RemediationWorkspace({
             )}
           </div>
           <p className="cg-muted-text">
-            Review the masked diff and re-scan with Checkov &amp; cfn-lint before downloading. Your
-            original uploaded template is never overwritten.
+            Select findings, inspect the masked code-review diff, and validate with Checkov &amp;
+            cfn-lint before downloading. Original templates are never overwritten.
           </p>
         </div>
 
-        {proposal && (
+        <div className="cg-header-actions">
           <button
             type="button"
-            className="cg-btn cg-btn-primary cg-btn-sm"
-            disabled={isValidating}
-            onClick={onValidateFix}
+            className="cg-btn cg-btn-secondary cg-btn-sm"
+            disabled={selectedFindingIds.length === 0 || isRemediating}
+            onClick={onProposeFix}
           >
-            <ShieldIcon size={14} />
-            {isValidating ? 'Re-scanning fix...' : 'Validate Fix'}
+            <WrenchIcon size={14} />
+            {isRemediating
+              ? 'Proposing...'
+              : proposal
+                ? `Re-propose (${selectedFindingIds.length})`
+                : `Propose Fix (${selectedFindingIds.length} selected)`}
           </button>
-        )}
+
+          {proposal && (
+            <button
+              type="button"
+              className="cg-btn cg-btn-primary cg-btn-sm"
+              disabled={isValidating}
+              onClick={onValidateFix}
+            >
+              <ShieldIcon size={14} />
+              {isValidating ? 'Re-scanning fix...' : 'Validate Fix'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 4-Step Workflow Indicator */}
@@ -136,16 +169,69 @@ export function RemediationWorkspace({
         <li className={`cg-step ${proposal ? 'cg-step-done' : 'cg-step-active'}`}>
           <span className="cg-step-num">1</span> Propose Fix
         </li>
-        <li className={`cg-step ${proposal && !validation ? 'cg-step-active' : validation ? 'cg-step-done' : ''}`}>
+        <li
+          className={`cg-step ${
+            proposal && !validation ? 'cg-step-active' : validation ? 'cg-step-done' : ''
+          }`}
+        >
           <span className="cg-step-num">2</span> Review Masked Diff
         </li>
-        <li className={`cg-step ${isValidating ? 'cg-step-active' : validation ? 'cg-step-done' : ''}`}>
+        <li
+          className={`cg-step ${
+            isValidating ? 'cg-step-active' : validation ? 'cg-step-done' : ''
+          }`}
+        >
           <span className="cg-step-num">3</span> Validate (Re-scan)
         </li>
-        <li className={`cg-step ${validation && approvedDownload ? 'cg-step-done' : validation ? 'cg-step-active' : ''}`}>
+        <li
+          className={`cg-step ${
+            validation && approvedDownload
+              ? 'cg-step-done'
+              : validation
+                ? 'cg-step-active'
+                : ''
+          }`}
+        >
           <span className="cg-step-num">4</span> Approve &amp; Download
         </li>
       </ol>
+
+      {/* Finding selector when no proposal yet */}
+      {!proposal && !isRemediating && (
+        <div className="cg-rem-picker">
+          <div className="cg-detail-heading">
+            Select Findings to Remediate ({selectedFindingIds.length} selected)
+          </div>
+          {findings.length === 0 ? (
+            <p className="cg-muted-text">
+              This template has no findings requiring remediation.
+            </p>
+          ) : (
+            <ul className="cg-rem-finding-list">
+              {findings.map((f) => {
+                const checked = selectedFindingIds.includes(f.id)
+                return (
+                  <li key={f.id} className="cg-rem-finding-row">
+                    <label className="cg-rem-finding-label">
+                      <input
+                        type="checkbox"
+                        className="cg-checkbox"
+                        checked={checked}
+                        onChange={() => onToggleSelection(f.id)}
+                      />
+                      <span className={`cg-pill cg-pill-${f.severity.toLowerCase()}`}>
+                        {f.severity}
+                      </span>
+                      <span className="cg-rem-finding-title">{getDisplayTitle(f)}</span>
+                      <code className="cg-rem-finding-res">{f.resource_id ?? 'Template'}</code>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )}
 
       {isRemediating && (
         <div className="cg-loading-card" role="status">
@@ -175,7 +261,7 @@ export function RemediationWorkspace({
             <p className="cg-explanation-text">{proposal.summary}</p>
           </div>
 
-          {/* Code / Diff Viewer with Tabs */}
+          {/* Code-Review Diff / Template Viewer */}
           <div className="cg-code-panel">
             <div className="cg-code-toolbar">
               <div className="cg-tabs" role="tablist" aria-label="Remediation view">
@@ -198,18 +284,22 @@ export function RemediationWorkspace({
                   Proposed Template
                 </button>
               </div>
-              <button
-                type="button"
-                className="cg-btn cg-btn-ghost cg-btn-xs"
-                onClick={handleCopy}
-              >
-                {copiedCode ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-                {copiedCode ? 'Copied' : 'Copy'}
-              </button>
+              <div className="cg-code-meta-actions">
+                <span className="cg-diff-stat-add">+{diffStats.added}</span>
+                <span className="cg-diff-stat-del">-{diffStats.removed}</span>
+                <button
+                  type="button"
+                  className="cg-btn cg-btn-ghost cg-btn-xs"
+                  onClick={handleCopy}
+                >
+                  {copiedCode ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                  {copiedCode ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             </div>
 
             {codeTab === 'diff' ? (
-              <pre className="cg-diff-box" aria-label="Masked unified diff">
+              <div className="cg-diff-box" role="region" aria-label="Masked unified diff">
                 {(proposal.diff || 'No diff changes.').split('\n').map((line, idx) => {
                   let cls = 'cg-diff-line'
                   if (line.startsWith('+++') || line.startsWith('---')) {
@@ -223,15 +313,29 @@ export function RemediationWorkspace({
                   }
                   return (
                     <div key={idx} className={cls}>
-                      {line || ' '}
+                      <span className="cg-line-no" aria-hidden="true">
+                        {idx + 1}
+                      </span>
+                      <span className="cg-line-code">{line || ' '}</span>
                     </div>
                   )
                 })}
-              </pre>
+              </div>
             ) : (
-              <pre className="cg-diff-box cg-code-preview" aria-label="Proposed CloudFormation template">
-                {proposal.proposed_template}
-              </pre>
+              <div
+                className="cg-diff-box cg-code-preview"
+                role="region"
+                aria-label="Proposed CloudFormation template"
+              >
+                {proposal.proposed_template.split('\n').map((line, idx) => (
+                  <div key={idx} className="cg-diff-line">
+                    <span className="cg-line-no" aria-hidden="true">
+                      {idx + 1}
+                    </span>
+                    <span className="cg-line-code">{line || ' '}</span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

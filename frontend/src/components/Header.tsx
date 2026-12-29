@@ -1,106 +1,80 @@
-import { RefreshIcon, ShieldIcon } from './Icons'
 import type { ScanSummary } from '../types/api'
+import { MenuIcon, RefreshIcon, UploadCloudIcon } from './Icons'
+import type { ActiveView } from './Sidebar'
+
+const VIEW_TITLES: Record<ActiveView, string> = {
+  'new-scan': 'New Scan',
+  overview: 'Security Overview',
+  findings: 'Security Findings',
+  remediation: 'AI Remediation',
+  resources: 'Resource Inventory',
+  reports: 'Reports & Exports',
+}
 
 interface HeaderProps {
+  activeView: ActiveView
   scan: ScanSummary | null
-  showUploadPanel: boolean
   isScanning: boolean
-  hasProposal: boolean
-  selectedCount: number
-  onToggleUploadPanel: () => void
+  onOpenMobileMenu: () => void
   onScanAnother: () => void
-  onJumpToSection: (sectionId: string) => void
 }
 
 export function Header({
+  activeView,
   scan,
-  showUploadPanel,
   isScanning,
-  hasProposal,
-  selectedCount,
-  onToggleUploadPanel,
+  onOpenMobileMenu,
   onScanAnother,
-  onJumpToSection,
 }: HeaderProps) {
   return (
-    <header className="cg-header">
-      <div className="cg-header-inner">
-        <div className="cg-brand">
-          <div className="cg-brand-mark">
-            <ShieldIcon size={20} />
-          </div>
-          <div className="cg-brand-copy">
-            <div className="cg-brand-row">
-              <h1 className="cg-title">CloudGuard AI</h1>
-              <span className="cg-env-pill">CloudFormation Security</span>
-            </div>
-            <p className="cg-subtitle">
-              Checkov · cfn-lint · Qdrant RAG · LangGraph Remediation
-            </p>
-          </div>
-        </div>
+    <header className="cg-topbar">
+      <div className="cg-topbar-left">
+        <button
+          type="button"
+          className="cg-icon-btn cg-mobile-only"
+          onClick={onOpenMobileMenu}
+          aria-label="Open navigation menu"
+        >
+          <MenuIcon size={18} />
+        </button>
 
-        {scan && (
-          <nav className="cg-nav" aria-label="Workspace sections">
-            {scan.status === 'completed' && (
-              <button
-                type="button"
-                className="cg-nav-link"
-                onClick={() => onJumpToSection('section-findings')}
+        <div className="cg-topbar-heading">
+          <h1 className="cg-topbar-title">{VIEW_TITLES[activeView]}</h1>
+          {scan && (
+            <div className="cg-topbar-scan-pill">
+              <span className="cg-topbar-filename" title={scan.filename}>
+                {scan.filename}
+              </span>
+              <span
+                className={`cg-status-badge ${
+                  scan.status === 'failed' ? 'cg-status-failed' : 'cg-status-ok'
+                }`}
               >
-                Findings
-                <span className="cg-nav-count">{scan.finding_count}</span>
-              </button>
-            )}
-            {(hasProposal || selectedCount > 0) && scan.status === 'completed' && (
-              <button
-                type="button"
-                className="cg-nav-link"
-                onClick={() => onJumpToSection('section-remediation')}
-              >
-                Remediation
-                {selectedCount > 0 && <span className="cg-nav-count">{selectedCount}</span>}
-              </button>
-            )}
-            <button
-              type="button"
-              className="cg-nav-link"
-              onClick={() => onJumpToSection('section-resources')}
-            >
-              Resources
-              <span className="cg-nav-count">{scan.resource_count}</span>
-            </button>
-          </nav>
-        )}
-
-        <div className="cg-header-actions">
-          {scan ? (
-            <>
-              <button
-                type="button"
-                className="cg-btn cg-btn-secondary cg-btn-sm"
-                onClick={onToggleUploadPanel}
-                disabled={isScanning}
-              >
-                {showUploadPanel ? 'Hide upload' : 'Switch template'}
-              </button>
-              <button
-                type="button"
-                className="cg-btn cg-btn-primary cg-btn-sm"
-                onClick={onScanAnother}
-                disabled={isScanning}
-              >
-                <RefreshIcon size={14} />
-                Scan another file
-              </button>
-            </>
-          ) : (
-            <div className="cg-capability-pills" aria-label="Active engines">
-              <span className="cg-cap-dot" />
-              <span>Local Static + AI Engine</span>
+                {scan.status}
+              </span>
             </div>
           )}
         </div>
+      </div>
+
+      <div className="cg-topbar-actions">
+        {scan && (
+          <>
+            <label htmlFor="template-upload" className="cg-btn cg-btn-secondary cg-btn-xs">
+              <UploadCloudIcon size={14} />
+              <span className="cg-hide-xs">Upload file</span>
+            </label>
+            <button
+              type="button"
+              className="cg-btn cg-btn-primary cg-btn-xs"
+              onClick={onScanAnother}
+              disabled={isScanning}
+            >
+              <RefreshIcon size={14} />
+              Scan another file
+            </button>
+          </>
+        )}
       </div>
     </header>
   )
