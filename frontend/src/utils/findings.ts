@@ -20,10 +20,13 @@ export const SEVERITY_RANK: Record<Severity, number> = {
   UNRATED: 0,
 }
 
+export type AwsIconKey = 's3' | 'ebs' | 'rds' | 'iam' | 'sg' | 'secrets' | 'stack'
+
 export interface SampleTemplateItem {
   name: string
   label: string
   service: string
+  iconKey: AwsIconKey
   summary: string
   kind: 'vulnerable' | 'clean'
 }
@@ -33,6 +36,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_public_s3.yaml',
     label: 'Public S3 Bucket',
     service: 'Amazon S3',
+    iconKey: 's3',
     summary: 'Object storage bucket with public ACL & disabled public-access block.',
     kind: 'vulnerable',
   },
@@ -40,6 +44,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_unencrypted_ebs.yaml',
     label: 'Unencrypted EBS',
     service: 'Amazon EBS',
+    iconKey: 'ebs',
     summary: 'EC2 block volume provisioned with encryption at rest disabled.',
     kind: 'vulnerable',
   },
@@ -47,6 +52,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_rds_unencrypted_public.yaml',
     label: 'Public & Unencrypted RDS',
     service: 'Amazon RDS',
+    iconKey: 'rds',
     summary: 'PostgreSQL DB instance exposed publicly without storage encryption.',
     kind: 'vulnerable',
   },
@@ -54,6 +60,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_wildcard_iam.yaml',
     label: 'Wildcard IAM',
     service: 'AWS IAM',
+    iconKey: 'iam',
     summary: 'Service role inline policy granting unrestricted * actions and resources.',
     kind: 'vulnerable',
   },
@@ -61,6 +68,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_open_ssh.yaml',
     label: 'Open SSH',
     service: 'VPC Security Group',
+    iconKey: 'sg',
     summary: 'Security group permitting SSH (TCP 22) ingress from 0.0.0.0/0.',
     kind: 'vulnerable',
   },
@@ -68,6 +76,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'vuln_hardcoded_password.yaml',
     label: 'Hardcoded Password',
     service: 'RDS / Secrets',
+    iconKey: 'secrets',
     summary: 'Database template embedding a fake plaintext MasterUserPassword.',
     kind: 'vulnerable',
   },
@@ -75,6 +84,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'clean_s3_private.yaml',
     label: 'Clean S3',
     service: 'Amazon S3',
+    iconKey: 's3',
     summary: 'Encrypted, versioned, logged private bucket with full public-access block.',
     kind: 'clean',
   },
@@ -82,6 +92,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
     name: 'clean_sg_iam.yaml',
     label: 'Clean SG & IAM',
     service: 'VPC + IAM',
+    iconKey: 'stack',
     summary: 'Restricted HTTPS security group and least-privilege IAM role.',
     kind: 'clean',
   },
