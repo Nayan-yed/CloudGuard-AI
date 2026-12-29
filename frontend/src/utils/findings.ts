@@ -67,7 +67,7 @@ export const SAMPLE_TEMPLATES: SampleTemplateItem[] = [
   {
     name: 'vuln_open_ssh.yaml',
     label: 'Open SSH',
-    service: 'VPC Security Group',
+    service: 'EC2 / VPC',
     iconKey: 'sg',
     summary: 'Security group permitting SSH (TCP 22) ingress from 0.0.0.0/0.',
     kind: 'vulnerable',
